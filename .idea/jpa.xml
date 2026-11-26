@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PersistenceUnitSettings">
+    <persistence-units>
+      <persistence-unit moduleName="CASS_Server.main" name="CASS_Server.main" framework="JPA" ormUnit="CASS_Server.main:CASS_Server.main" defaultDataSourceId="765e9a2c-e03a-4c9c-aeb3-613aa4c81901" />
+    </persistence-units>
+  </component>
+</project>
