@@ -1,6 +1,7 @@
 package org.server.db;
 
 import jakarta.persistence.*;
+import org.dto.SkuPriceDTO;
 
 @Entity
 @Table(name = "sku_price")
@@ -9,17 +10,17 @@ public class SkuPrice extends ActiveBase {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sku")
-    private SKU sku;
+    private Sku sku;
 
     @Column(name = "price")
 private double price;
 
-    public SkuPrice(SKU sku, double price) {
+    public SkuPrice(Sku sku, double price) {
         this.sku = sku;
         this.price = price;
     }
 
-    public SKU getSku() {
+    public Sku getSku() {
         return sku;
     }
 
@@ -33,9 +34,21 @@ private double price;
 
 
 
+    public SkuPrice getSkuPrice(Sku sku, double price){
+        if(hasPrice(sku, price) == true){
+            String stmt=  "SELECT * FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = 1";
+              /*  NativeQuery<Country> query = getSession().createNativeQuery(stmt, SkuPrice.class);
+                query.setParameter("code", countryCode);
+                return query.getSingleResult();*/
+        }
+        SkuPrice ret = new SkuPrice(sku, price);
+        ret.save();
+        return ret;
+    }
 
 
-    public static boolean hasPrice( SKU sku, double price) {
+
+    public static boolean hasPrice(Sku sku, double price) {
         String hql = "SELECT COUNT(qty) FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = 1";
 
         Long count = getSession()
@@ -56,6 +69,19 @@ private double price;
 
 
     }
+
+
+    public SkuPriceDTO toDTO(){
+
+        SkuPriceDTO ret = new SkuPriceDTO(this.getActiveDTO());
+        ret.sku = this.getSku().toDTO();
+        ret.price = this.getPrice();
+        return ret;
+
+    }
+
+
+
 
 
 

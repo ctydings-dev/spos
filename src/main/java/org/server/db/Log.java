@@ -44,6 +44,43 @@ public class Log extends Base{
         sqlTimestamp = new Timestamp(System.currentTimeMillis());
     }
 
+    public void setTableName(String tableName) {
+        this.tableName = tableName;
+    }
+
+    public LogType getType() {
+        return type;
+    }
+
+    public void setType(LogType type) {
+        this.type = type;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+
+
+    public String getUser() {
+        return user;
+    }
+
+
+
+    public Timestamp getSqlTimestamp() {
+        return sqlTimestamp;
+    }
+
+
+
+
+    public void update(){
+        throw new IllegalArgumentException("LOG CANNOT BE UPDATED");
+
+    }
+
+
     protected boolean requriesLog(){
         return false;
     }

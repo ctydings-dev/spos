@@ -47,13 +47,20 @@ public abstract class DBObject<T> {
     }
 
 
-    public void update(){
+    public void update() {
+
+       update( new User(currentUser));
+    }
+
+
+    public void update(User user){
 
         Session ses = getSession();
 
 
         Transaction tx = ses.beginTransaction();
         DBObject updated  = ses.merge(this);
+        this.addUpdateLog(user);
         tx.commit();
 
 
@@ -68,16 +75,12 @@ public abstract class DBObject<T> {
 
 
     public void clearAll(){
-
         Session ses = getSession();
-
         Transaction trans = ses.beginTransaction();
+       ses.createNativeQuery("DELETE FROM " + this.getTableName().toLowerCase()).executeUpdate();
 
-
-        org.hibernate.query.Query query =         ses.createQuery("DELETE FROM " + this.getTableName());
-
-        // query.executeUpdate();
-        ///  trans.commit();
+        //query.executeUpdate();
+         trans.commit();
     }
 
     public void save(){
@@ -89,6 +92,16 @@ public abstract class DBObject<T> {
 
         Log toAdd = createLog(this.getTableName(), user);
         toAdd.save();
+    }
+
+    public void addUpdateLog(User user){
+
+        Log toAdd = createUpdateLog(this.getTableName(), user);
+        toAdd.save();
+    }
+
+    protected Log createUpdateLog(String tableName, User user) {
+        return  new Log(tableName, user, LogType.UPDATE, "ROW UPDATED");
 
 
     }
@@ -99,15 +112,7 @@ public abstract class DBObject<T> {
 
     }
 
-
     public NativeQuery<T> createQuery(String sql){
-
         return this.getSession().createNativeQuery(sql);
-
-
     }
-
-
-
-
 }

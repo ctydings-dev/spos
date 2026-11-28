@@ -23,14 +23,14 @@ public class InventoryQty extends DBObject {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sku")
-    private SKU sku;
+    private Sku sku;
 
 
     @Column(name = "qty")
     private Integer qty;
 
 
-    public InventoryQty(Integer id, Inventory inventory, SKU sku, Integer qty) {
+    public InventoryQty(Integer id, Inventory inventory, Sku sku, Integer qty) {
         this.id = id;
         this.inventory = inventory;
         this.sku = sku;
@@ -41,9 +41,9 @@ public class InventoryQty extends DBObject {
     public InventoryQty() {
     }
 
-    public InventoryQty(Inventory inventory, SKU skuPrice, Integer qty) {
+    public InventoryQty(Inventory inventory, Sku sku, Integer qty) {
         this.inventory = inventory;
-        this.sku = skuPrice;
+        this.sku = sku;
 
         this.qty = qty;
     }
@@ -68,11 +68,11 @@ public class InventoryQty extends DBObject {
         this.inventory = inventory;
     }
 
-    public SKU getSku() {
+    public Sku getSku() {
         return sku;
     }
 
-    public void setSku(SKU sku) {
+    public void setSku(Sku sku) {
         this.sku = sku;
     }
 
@@ -88,20 +88,13 @@ public class InventoryQty extends DBObject {
         return "INVENTORY_QTY";
     }
 
-
     public static void updateInventory(InventoryAction action){
 
         int qty = action.getQty();
         qty = action.getType().convertQty(qty);
 
-        if( hasEntry(action.getInventory(), action.getSku()) == false){
 
-            InventoryQty invQty = new InventoryQty(action.getInventory(),action.getSku(),qty);
-           invQty.save();
-            return;
-        }
         InventoryQty toUpdate = getEntry(action.getInventory(), action.getSku());
-        Session ses = getSession();
 
 
 
@@ -112,7 +105,16 @@ toUpdate.update();
     }
 
 
-    public static InventoryQty getEntry(Inventory host, SKU sku){
+    public static InventoryQty getEntry(Inventory host, Sku sku){
+
+        if( hasEntry(host,sku) == false){
+            InventoryQty ret = new InventoryQty(host,sku,0);
+            ret.save();
+            return ret;
+        }
+
+
+
 
         String hql = "SELECT qty FROM InventoryQty qty WHERE qty.inventory = :inv AND qty.sku = :sku";
 
@@ -128,7 +130,7 @@ toUpdate.update();
 
 
 
-    public static boolean hasEntry(Inventory host, SKU sku) {
+    public static boolean hasEntry(Inventory host, Sku sku) {
         String hql = "SELECT COUNT(qty) FROM InventoryQty qty WHERE qty.inventory = :inv AND qty.sku = :sku";
 
         Long count = getSession()

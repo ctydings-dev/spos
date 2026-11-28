@@ -1,6 +1,7 @@
 package org.server.db;
 
 import jakarta.persistence.*;
+import org.dto.InventoryActionDTO;
 
 @Entity
 @Table(name = "inventory_action")
@@ -20,8 +21,15 @@ public class InventoryAction extends Base {
 private Integer qty;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type" , length = 16)
+    @Column(name = "action_type" , length = 16)
 private InventoryActionType type;
+
+    @Column(name = "time")
+    private java.sql.Timestamp sqlTimestamp;
+
+
+
+
 
     public InventoryAction(Inventory inventory, SkuPrice sku, InventoryActionType type, Integer value) {
         this.sku = sku;
@@ -41,6 +49,19 @@ private InventoryActionType type;
 
     }
 
+
+
+    public InventoryActionDTO toDTO(){
+        InventoryActionDTO ret = new InventoryActionDTO(this.getBaseDTO());
+
+        ret.inventory = this.getInventory().toDTO();
+        ret.skuPrice = this.getSkuPrice().toDTO();
+
+        return ret;
+
+    }
+
+
     public SkuPrice getSkuPrice() {
         return sku;
     }
@@ -53,7 +74,7 @@ private InventoryActionType type;
         return qty;
     }
 
-    public SKU getSku(){
+    public Sku getSku(){
         return this.getSkuPrice().getSku();
     }
 

@@ -3,8 +3,6 @@ package org.server.db;
 import jakarta.persistence.*;
 import org.hibernate.query.NativeQuery;
 
-import java.util.List;
-
 @Entity
 @Table(name = "sku_description")
 public class SkuDescription extends Base {
@@ -12,7 +10,7 @@ public class SkuDescription extends Base {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sku")
-    private SKU sku;
+    private Sku sku;
 
     @Column(name = "value")
 private String value;
@@ -21,7 +19,7 @@ private String value;
     @Column(name = "type" , length = 16)
 private SkuDescriptionType type;
 
-    public SkuDescription(SKU sku, SkuDescriptionType type, String value) {
+    public SkuDescription(Sku sku, SkuDescriptionType type, String value) {
         this.sku = sku;
         this.value = value;
         this.type = type;
