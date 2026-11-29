@@ -5,9 +5,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import org.dto.BaseDTO;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -29,13 +27,17 @@ public abstract class Base<T> extends DBObject {
         return id;
     }
 
+    public String getIdString() {
+        return this.getId().toString();
+    }
+
     public void setId(UUID id) {
         this.id = id;
     }
 
     public BaseDTO getBaseDTO() {
         BaseDTO ret = new BaseDTO();
-        ret.key = this.getId().toString();
+        ret.key = this.getIdString();
         return ret;
     }
 

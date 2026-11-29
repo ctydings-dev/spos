@@ -1,5 +1,7 @@
 package org.util;
 
+import java.util.UUID;
+
 public class CassGenUtils {
 
     public static boolean hasValue(String value) {
@@ -9,6 +11,12 @@ public class CassGenUtils {
 
         return value.trim().length() > 0;
 
+    }
+
+
+    public static UUID toUUID(String key) {
+        key = key.trim();
+        return UUID.fromString(key);
     }
 
 }

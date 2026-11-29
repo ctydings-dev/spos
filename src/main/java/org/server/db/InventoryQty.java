@@ -2,9 +2,8 @@ package org.server.db;
 
 import jakarta.persistence.*;
 import org.dto.InventoryQtyDTO;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
-import org.hibernate.query.NativeQuery;
+
+import java.util.List;
 
 @Entity
 @Table(name = "inventory_qty")
@@ -79,21 +78,25 @@ public class InventoryQty extends DBObject {
         this.qty = qty;
     }
 
-    public String getTableName() {
-        return "INVENTORY_QTY";
+
+    protected void updateQty(Integer toUpdate) {
+        this.qty = this.qty + toUpdate;
+        this.update();
     }
 
-    public static void updateInventory(InventoryAction action) {
+    public void removeQty(Integer toRemove) {
+        this.updateQty(Math.abs(toRemove) * -1);
+    }
 
-        int qty = action.getQty();
-        qty = action.getType().convertQty(qty);
+    public void addQty(Integer toAdd) {
 
-        InventoryQty toUpdate = getEntry(action.getInventory(), action.getSku());
+        this.updateQty(Math.abs(toAdd));
 
-        toUpdate.setQty(toUpdate.getQty() + qty);
+    }
 
-        toUpdate.update();
 
+    public String getTableName() {
+        return "INVENTORY_QTY";
     }
 
     public static InventoryQty getEntry(Inventory host, Sku sku) {
@@ -112,6 +115,25 @@ public class InventoryQty extends DBObject {
                 .setParameter("sku", sku)
                 .uniqueResult();
 
+    }
+
+    public static boolean canPerform(Inventory inv, Sku sku, int qty) {
+        if (qty <= 0) {
+            return true;
+        }
+
+
+        return getEntry(inv, sku).getQty() >= qty;
+
+
+    }
+
+    public static List<InventoryQty> getInventoryQtysForInventory(Inventory toUse) {
+        String hql = "SELECT entry FROM InventoryQty entry WHERE entry.inventory = :toUse";
+        return getSession()
+                .createQuery(hql, InventoryQty.class)
+                .setParameter("toUse", toUse)
+                .getResultList();
     }
 
     public InventoryQtyDTO toDTO() {

@@ -2,6 +2,8 @@ package org.server.db;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "inventory_price")
 public class InventoryPrice extends DBObject {
@@ -28,6 +30,53 @@ public class InventoryPrice extends DBObject {
     public InventoryPrice() {
     }
 
+    public static List<InventoryPrice> getInventoryPricesForInventory(Inventory toUse) {
+        String hql = "SELECT entry FROM InventoryPrice entry WHERE entry.inventory = :toUse";
+        return getSession()
+                .createQuery(hql, InventoryPrice.class)
+                .setParameter("toUse", toUse)
+                .getResultList();
+    }
+
+
+    public static InventoryPrice addSkuPrice(Inventory inv, SkuPrice sp) {
+        if (hasSkuPrice(inv, sp) == true) {
+            return getSkuPrice(inv, sp);
+        }
+
+        InventoryPrice newIp = new InventoryPrice(inv, sp);
+        newIp.save();
+        return newIp;
+    }
+
+
+    public static InventoryPrice getSkuPrice(Inventory inv, SkuPrice sp) {
+        String hql = "SELECT entry FROM InventoryPrice entry WHERE entry.inventory =:inv AND entry.sku =:sp";
+
+        return getSession()
+                .createQuery(hql, InventoryPrice.class)
+                .setParameter("inv", inv)
+                .setParameter("sp", sp)
+                .uniqueResult();
+
+
+    }
+
+
+    public static boolean hasSkuPrice(Inventory inv, SkuPrice sp) {
+        String hql = "SELECT COUNT(entry) FROM InventoryPrice entry WHERE entry.inventory =:inv AND entry.sku =:sp";
+
+        Long count = getSession()
+                .createQuery(hql, Long.class)
+                .setParameter("inv", inv)
+                .setParameter("sp", sp)
+                .uniqueResult();
+
+        return count != null && count > 0;
+
+    }
+
+
     protected boolean requriesLog() {
         return false;
     }
@@ -38,6 +87,14 @@ public class InventoryPrice extends DBObject {
 
     public void setInventory(Inventory inventory) {
         this.inventory = inventory;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public SkuPrice getSkuPrice() {
+        return sku;
     }
 
     public String getTableName() {

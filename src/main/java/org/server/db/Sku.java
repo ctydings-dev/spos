@@ -1,7 +1,8 @@
 package org.server.db;
 
-import jakarta.persistence.*;
-import org.dto.CustomerDTO;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import org.dto.SkuDTO;
 import org.util.CassGenUtils;
 
@@ -52,7 +53,7 @@ public class Sku extends ActiveBase {
 
     public Sku(boolean active) {
         super(active);
-
+        this.countable = true;
     }
 
     public Sku() {

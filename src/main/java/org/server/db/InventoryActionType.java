@@ -2,7 +2,7 @@ package org.server.db;
 
 public enum InventoryActionType {
 
-    ADDITION(true), DELETION(false), SALE_IN(true), SALE_OUT(false), SHIPMENT_IN(true), SHIPMENT_OUT(false), CORRECTION(false), TRANSFER(true), PURCHASE_ORDER(true);
+    ADDITION(true), DELETION(false), SALE(true), SHIPMENT(true), CORRECTION(false), TRANSFER(true), PURCHASE_ORDER(true);
 
     private boolean isAddition;
 

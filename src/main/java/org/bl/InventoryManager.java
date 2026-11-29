@@ -22,69 +22,56 @@ public class InventoryManager {
 
     }
 
-    public void updateInventory(InventoryAction action) {
-
-        this.getQty(action.getSkuPrice().getSku()).updateInventory(action);
-
-    }
-
-    public void addInventoryAction(SkuPrice sku, int qty, InventoryActionType type) {
-
-        if (this.canPerform(sku.getSku(), type.convertQty(qty)) == false) {
-            throw new IllegalArgumentException("INSUFFICENT INVENTORY FOR TRANSFER");
-        }
-        InventoryAction addition = new InventoryAction(this.getInventory(), sku, type, qty);
-        addition.save();
-        updateInventory(addition);
-    }
 
     public boolean canPerform(Sku sku, int qty) {
         return (this.getQty(sku).getQty() + qty) >= 0;
     }
 
-    public void createPOItem(SkuPrice sku, int qty) {
-        this.addInventoryAction(sku, qty, InventoryActionType.PURCHASE_ORDER);
+    public void createPOItem(SkuPrice skuPrice, int qty) {
+
+        addSkuPrice(skuPrice);
+        InventoryAction delivery = new InventoryAction(null, this.getInventory(), InventoryActionType.PURCHASE_ORDER, skuPrice, qty);
+        delivery.save();
+        addQty(skuPrice.getSku(), qty);
     }
 
-    public void shipOutItem(SkuPrice sku, int qty) {
-        this.addInventoryAction(sku, qty, InventoryActionType.SHIPMENT_OUT);
-    }
-
-    public void shipInItem(SkuPrice sku, int qty) {
-        this.addInventoryAction(sku, qty, InventoryActionType.SHIPMENT_IN);
-    }
-
-    public void saleInItem(SkuPrice sku, int qty) {
-        this.addInventoryAction(sku, qty, InventoryActionType.SALE_IN);
-    }
-
-    public void saleOutItem(SkuPrice sku, int qty) {
-        this.addInventoryAction(sku, qty, InventoryActionType.SALE_OUT);
-    }
-
-    public void sellTo(InventoryManager buyer, SkuPrice sku, int qty) {
-        this.saleOutItem(sku, qty);
-        buyer.saleInItem(sku, qty);
-    }
-
-    public void buyFrom(InventoryManager seller, SkuPrice sku, int qty) {
-        seller.saleOutItem(sku, qty);
-        this.saleInItem(sku, qty);
-    }
-
-    public void deliverItem(InventoryManager sender, SkuPrice sku, int qty) {
-        sender.shipOutItem(sku, qty);
-        this.shipInItem(sku, qty);
-    }
 
     public void deliverItems(Inventory source, SkuPrice sku, int qty) {
 
     }
 
     public InventoryPrice addSkuPrice(SkuPrice toAdd) {
-        InventoryPrice ip = new InventoryPrice(this.getInventory(), toAdd);
-        ip.save();
-        return ip;
+        return InventoryPrice.addSkuPrice(this.getInventory(), toAdd);
     }
 
+
+    public boolean canPerform(InventoryAction toCheck) {
+
+        return this.getInventory().canPerformTransfer(toCheck.getSku(), toCheck.getQty());
+
+    }
+
+    protected void addQty(Sku sku, int qty) {
+        InventoryQty.getEntry(this.getInventory(), sku).addQty(qty);
+    }
+
+    protected void removeQty(Sku sku, int qty) {
+        InventoryQty.getEntry(this.getInventory(), sku).removeQty(qty);
+    }
+
+    public void deliverItem(InventoryManager dest, SkuPrice skuPrice, int qty) {
+
+
+        InventoryAction delivery = new InventoryAction(this.getInventory(), dest.getInventory(), InventoryActionType.SHIPMENT, skuPrice, qty);
+
+
+        if (this.canPerform(delivery) == false) {
+            throw new IllegalArgumentException("Insufficent Inventory For Delivery!");
+        }
+
+
+        delivery.save();
+        removeQty(skuPrice.getSku(), qty);
+        dest.addQty(skuPrice.getSku(), qty);
+    }
 }

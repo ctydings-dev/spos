@@ -32,7 +32,7 @@ public class SkuPrice extends ActiveBase {
         return "SKU_PRICE";
     }
 
-    public SkuPrice getSkuPrice(Sku sku, double price) {
+    public static SkuPrice getSkuPrice(Sku sku, double price) {
         if (hasPrice(sku, price) == true) {
             String hql = "SELECT * FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = 1";
             return getSession()
@@ -46,7 +46,7 @@ public class SkuPrice extends ActiveBase {
         return ret;
     }
 
-    public SkuPrice getSkuPrice(String skuCode, double price) {
+    public static SkuPrice getSkuPrice(String skuCode, double price) {
         Sku sku = Sku.getSku(skuCode);
         return getSkuPrice(sku, price);
     }

@@ -1,7 +1,9 @@
 package org.example;
 
 import org.bl.InventoryManager;
-import org.server.db.*;
+import org.server.db.Inventory;
+import org.server.db.Sku;
+import org.server.db.SkuPrice;
 
 public class InvCreator {
 
@@ -48,10 +50,13 @@ public class InvCreator {
                 qty = 1;
             }
 
-            dakMng.deliverItem(mgr, skuPrice, qty);
+            mgr.deliverItem(dakMng, skuPrice, qty);
 
         }
 
+        SkuPrice retail = new SkuPrice(toAdd, price * 2);
+        retail.save();
+        dakMng.addSkuPrice(retail);
     }
 
 }

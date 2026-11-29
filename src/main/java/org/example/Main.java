@@ -1,8 +1,6 @@
 package org.example;
 
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
@@ -10,13 +8,8 @@ import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.server.db.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
-
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -53,6 +46,8 @@ public class Main {
                     .addAnnotatedClass(org.server.db.Inventory.class)
                     .addAnnotatedClass(org.server.db.InventoryAction.class)
                     .addAnnotatedClass(org.server.db.InventoryQty.class)
+                    .addAnnotatedClass(org.server.db.InventoryPrice.class)
+
                     .buildMetadata();
 
             SessionFactory sessionFactory = sources.buildSessionFactory();
@@ -71,13 +66,6 @@ public class Main {
 
             CountryCreator.addUSStates(found);
 
-
-            /*      Address adr = new Address("10030 GEBHART DR","ANCHORAGE", "99515", ak );
-//adr.save();
-
-System.out.println("NAME IS " + found.getName());
-
-             */
             Customer chris = new Customer("SXY_MTHR_FCKR", "CHRISTOPHER", "MICHAEL", "TYDINGS");
             chris.save();
 
@@ -92,6 +80,7 @@ System.out.println("NAME IS " + found.getName());
             main.save();
             Inventory mInv = new Inventory(main, "DAK_INV", "MAIN INVENTORY");
             mInv.save();
+
 
             InvCreator.createInventory(cInv, mInv);
 
@@ -112,12 +101,13 @@ System.out.println("NAME IS " + found.getName());
         InventoryAction taq = new InventoryAction(null, null, null, null);
         SkuPrice skuPrice = new SkuPrice(null, 0);
         Sku sku = new Sku();
-
+        InventoryPrice ip = new InventoryPrice();
         ts.clearAll();
 
         tc.clearAll();
         taq.clearAll();
         tiq.clearAll();
+        ip.clearAll();
         tempInv.clearAll();
         tempCust.clearAll();
         skuPrice.clearAll();

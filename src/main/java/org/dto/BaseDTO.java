@@ -11,4 +11,13 @@ public class BaseDTO {
         this.key = base.key;
     }
 
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+
 }
