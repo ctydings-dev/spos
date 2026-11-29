@@ -2,9 +2,8 @@ package org.util;
 
 public class CassGenUtils {
 
-
-    public static boolean hasValue(String value){
-        if(value == null){
+    public static boolean hasValue(String value) {
+        if (value == null) {
             return false;
         }
 

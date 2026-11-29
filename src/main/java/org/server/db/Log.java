@@ -6,37 +6,35 @@ import java.sql.Timestamp;
 
 @Entity
 @Table(name = "log")
-public class Log extends Base{
+public class Log extends Base {
 
     @Column(name = "target_table")
-  private String tableName;
+    private String tableName;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type")
-  private LogType type;
+    private LogType type;
 
     @Column(name = "message")
-  private String message;
+    private String message;
 
     @Column(name = "user")
-  private String user;
+    private String user;
 
-@Column(name = "time")
-  private java.sql.Timestamp sqlTimestamp;
-
+    @Column(name = "time")
+    private java.sql.Timestamp sqlTimestamp;
 
     @Override
     public String getTableName() {
         return getLogName();
     }
 
-
     public static String getLogName() {
         return "LOG";
     }
 
     public Log(String tableName, User user, LogType type, String message) {
-       super();
+        super();
         this.tableName = tableName;
         this.type = type;
         this.message = message;
@@ -60,28 +58,20 @@ public class Log extends Base{
         return message;
     }
 
-
-
     public String getUser() {
         return user;
     }
-
-
 
     public Timestamp getSqlTimestamp() {
         return sqlTimestamp;
     }
 
-
-
-
-    public void update(){
+    public void update() {
         throw new IllegalArgumentException("LOG CANNOT BE UPDATED");
 
     }
 
-
-    protected boolean requriesLog(){
+    protected boolean requriesLog() {
         return false;
     }
 

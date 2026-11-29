@@ -2,7 +2,6 @@ package org.server.db;
 
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "state")
 public class State extends Base {
@@ -17,14 +16,14 @@ public class State extends Base {
     @Column(name = "code")
     private String code;
 
-    public State() {}
-
-    public State( String name, String code, Country con){
-        this.name = name;
-        this .code = code;
-        this.country = con;
+    public State() {
     }
 
+    public State(String name, String code, Country con) {
+        this.name = name;
+        this.code = code;
+        this.country = con;
+    }
 
     public String getCode() {
         return code;
@@ -50,7 +49,7 @@ public class State extends Base {
         this.country = country;
     }
 
-    public String getTableName(){
+    public String getTableName() {
         return "STATE";
     }
 

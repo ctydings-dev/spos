@@ -1,17 +1,13 @@
 package org.server.db;
 
-
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.query.NativeQuery;
 
-
 public abstract class DBObject<T> {
 
     private static String currentUser = "DEFAULT";
-
-
 
     private static SessionFactory sessionFactory;
 
@@ -19,18 +15,13 @@ public abstract class DBObject<T> {
         sessionFactory = toSet;
     }
 
-
-    public static Session getSession(){
+    public static Session getSession() {
         return sessionFactory.openSession();
     }
 
     public abstract String getTableName();
 
-
-
-
-
-    public void save(User user){
+    public void save(User user) {
         Session ses = getSession();
 
         Transaction trans = ses.beginTransaction();
@@ -39,80 +30,78 @@ public abstract class DBObject<T> {
         ses.flush();
         trans.commit();
 
-        if(this.requriesLog()){
-            addSaveLog( user);
+        if (this.requriesLog()) {
+            addSaveLog(user);
         }
 
-
     }
-
 
     public void update() {
 
-       update( new User(currentUser));
+        update(new User(currentUser));
     }
 
+    public void update(User user) {
 
-    public void update(User user){
+        if (this.updateCheck() == false) {
+            throw new IllegalArgumentException("UPDATE CHECK FAILED! CANNOT UPDATE ITEM!");
+        }
 
         Session ses = getSession();
 
-
         Transaction tx = ses.beginTransaction();
-        DBObject updated  = ses.merge(this);
+        DBObject updated = ses.merge(this);
         this.addUpdateLog(user);
         tx.commit();
 
-
     }
 
+    public boolean updateCheck() {
 
-
-    protected boolean requriesLog(){
         return true;
     }
 
-
-
-    public void clearAll(){
-        Session ses = getSession();
-        Transaction trans = ses.beginTransaction();
-       ses.createNativeQuery("DELETE FROM " + this.getTableName().toLowerCase()).executeUpdate();
-
-        //query.executeUpdate();
-         trans.commit();
+    protected boolean requriesLog() {
+        return true;
     }
 
-    public void save(){
+    public void clearAll() {
+        Session ses = getSession();
+        Transaction trans = ses.beginTransaction();
+        ses.createNativeQuery("DELETE FROM " + this.getTableName().toLowerCase()).executeUpdate();
+
+        //query.executeUpdate();
+        trans.commit();
+    }
+
+    public void save() {
 
         save(new User(currentUser));
     }
 
-    public void addSaveLog(User user){
+    public void addSaveLog(User user) {
 
         Log toAdd = createLog(this.getTableName(), user);
         toAdd.save();
     }
 
-    public void addUpdateLog(User user){
+    public void addUpdateLog(User user) {
 
         Log toAdd = createUpdateLog(this.getTableName(), user);
         toAdd.save();
     }
 
     protected Log createUpdateLog(String tableName, User user) {
-        return  new Log(tableName, user, LogType.UPDATE, "ROW UPDATED");
-
+        return new Log(tableName, user, LogType.UPDATE, "ROW UPDATED");
 
     }
 
     protected Log createLog(String tableName, User user) {
-        return  new Log(tableName, user, LogType.CREATE, "ROW CREATED");
-
+        return new Log(tableName, user, LogType.CREATE, "ROW CREATED");
 
     }
 
-    public NativeQuery<T> createQuery(String sql){
+    public NativeQuery<T> createQuery(String sql) {
         return this.getSession().createNativeQuery(sql);
     }
 }

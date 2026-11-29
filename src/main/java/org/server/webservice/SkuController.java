@@ -11,13 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 @RestController
 @Component
 @RequestMapping("/api/skus")
 public class SkuController {
-
-
 
     @GetMapping("/sku")
     public SkuDTO getCustomerByCode(String sku) {
@@ -31,25 +28,17 @@ public class SkuController {
         return Sku.getSkuByKey(key).toDTO();
     }
 
-
-
     @GetMapping("/all")
-    public List<SkuDTO> getSkus(){
-
+    public List<SkuDTO> getSkus() {
 
         List<SkuDTO> ret = Sku.getSkuDTOs();
         return ret;
     }
-
-
 
     @PostMapping("/create")
     public ResponseEntity<String> createSku(@RequestBody SkuDTO toCreate) {
         Sku.createSku(toCreate);
         return ResponseEntity.status(HttpStatus.CREATED).body("Sku Created!");
     }
-
-
-
 
 }

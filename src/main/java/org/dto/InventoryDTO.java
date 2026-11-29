@@ -1,7 +1,6 @@
 package org.dto;
 
-public class InventoryDTO extends BaseDTO{
-
+public class InventoryDTO extends BaseDTO {
 
     public String name;
 
@@ -11,13 +10,12 @@ public class InventoryDTO extends BaseDTO{
 
     public boolean isMfg;
 
-    public InventoryDTO(){
+    public InventoryDTO() {
 
     }
 
-    public InventoryDTO(BaseDTO base){
+    public InventoryDTO(BaseDTO base) {
         super(base);
     }
-
 
 }

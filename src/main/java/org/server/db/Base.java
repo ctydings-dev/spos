@@ -18,10 +18,8 @@ public abstract class Base<T> extends DBObject {
 
     private static String currentUser = "DEFAULT";
 
-
-
     @Id
-    @GeneratedValue(strategy =GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @JdbcTypeCode(SqlTypes.CHAR)
     private UUID id;
 
@@ -35,9 +33,7 @@ public abstract class Base<T> extends DBObject {
         this.id = id;
     }
 
-
-
-    public BaseDTO getBaseDTO(){
+    public BaseDTO getBaseDTO() {
         BaseDTO ret = new BaseDTO();
         ret.key = this.getId().toString();
         return ret;

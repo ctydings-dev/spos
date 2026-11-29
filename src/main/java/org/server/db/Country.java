@@ -9,19 +9,18 @@ import java.util.List;
 @Table(name = "country")
 public class Country extends Base {
 
-
-
     @Column(name = "name")
     private String name;
 
     @Column(name = "code", length = 10)
     private String code;
 
-    public Country() {}
+    public Country() {
+    }
 
-    public Country( String name, String code){
+    public Country(String name, String code) {
         this.name = name;
-        this .code = code;
+        this.code = code;
     }
 
     public String getName() {
@@ -44,28 +43,20 @@ public class Country extends Base {
         this.code = code;
     }
 
-
-
-
-    public static List<Country> getAllCountries(){
-        String stmt=  "SELECT * FROM country";
+    public static List<Country> getAllCountries() {
+        String stmt = "SELECT * FROM country";
         NativeQuery<Country> query = getSession().createNativeQuery(stmt, Country.class);
         return query.getResultList();
     }
 
+    public static Country getCountry(String countryCode) {
 
-    public static Country getCountry(String countryCode){
-
-        String stmt=  "SELECT * FROM country con WHERE con.code = :code";
+        String stmt = "SELECT * FROM country con WHERE con.code = :code";
         NativeQuery<Country> query = getSession().createNativeQuery(stmt, Country.class);
-query.setParameter("code", countryCode);
+        query.setParameter("code", countryCode);
 
-return query.getSingleResult();
-
+        return query.getSingleResult();
 
     }
-
-
-
 
 }

@@ -21,7 +21,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
-
 import java.util.Arrays;
 import java.util.List;
 
@@ -30,11 +29,12 @@ import java.util.List;
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 @ComponentScan(basePackages = "org.server.webservice")
 public class Main {
+
     public static void main(String[] args) {
         //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
         // to see how IntelliJ IDEA suggests fixing it.
-      setUp();
-       System.out.printf("Hello and welcome2!");
+        setUp();
+        System.out.printf("Hello and welcome2!");
         SpringApplication.run(Main.class, args);
     }
 
@@ -53,119 +53,91 @@ public class Main {
                     .addAnnotatedClass(org.server.db.Inventory.class)
                     .addAnnotatedClass(org.server.db.InventoryAction.class)
                     .addAnnotatedClass(org.server.db.InventoryQty.class)
-
                     .buildMetadata();
 
             SessionFactory sessionFactory = sources.buildSessionFactory();
 
-           Base.setSessionFactory(sessionFactory);
+            Base.setSessionFactory(sessionFactory);
             reset();
 
-        CountryCreator.createCountries(sessionFactory.openSession());
+            CountryCreator.createCountries(sessionFactory.openSession());
+
+            User def = new User("ROOT");
+
+            List<Country> countries = Country.getAllCountries();
+            System.out.println("SIZE IS " + countries.size());
+
+            Country found = Country.getCountry("US");
+
+            CountryCreator.addUSStates(found);
 
 
-
-
-User def = new User("ROOT");
-
-
-List<Country> countries = Country.getAllCountries();
-System.out.println("SIZE IS " + countries.size());
-
-Country found = Country.getCountry("US");
-
-CountryCreator.addUSStates(found);
-
-
-      /*      Address adr = new Address("10030 GEBHART DR","ANCHORAGE", "99515", ak );
+            /*      Address adr = new Address("10030 GEBHART DR","ANCHORAGE", "99515", ak );
 //adr.save();
 
 System.out.println("NAME IS " + found.getName());
 
-*/
+             */
+            Customer chris = new Customer("SXY_MTHR_FCKR", "CHRISTOPHER", "MICHAEL", "TYDINGS");
+            chris.save();
 
-Customer chris = new Customer("SXY_MTHR_FCKR", "CHRISTOPHER","MICHAEL","TYDINGS");
-chris.save();
+            Customer check = Customer.getCustomerByCode("SXY_MTHR_FCKR");
 
+            System.out.println("NAME = " + check.getFirstName());
 
-Customer check = Customer.getCustomerByCode("SXY_MTHR_FCKR");
+            Inventory cInv = new Inventory(chris, "CMT_INV", "TYDINGS INVENTORY");
+            cInv.save();
 
-System.out.println("NAME = " + check.getFirstName());
-
-
-Inventory cInv = new Inventory(chris,"CMT_INV", "TYDINGS INVENTORY");
-cInv.save();
-
-            Customer main = new Customer("MAIN", "DIVE","","ALASKA");
-           main.save();
+            Customer main = new Customer("MAIN", "DIVE", "", "ALASKA");
+            main.save();
             Inventory mInv = new Inventory(main, "DAK_INV", "MAIN INVENTORY");
             mInv.save();
 
+            InvCreator.createInventory(cInv, mInv);
 
-InvCreator.createInventory(cInv, mInv);
-
-
-
-
-  } catch (Exception e) {
+        } catch (Exception e) {
             StandardServiceRegistryBuilder.destroy(registry);
             e.printStackTrace();
         }
     }
 
-
-
-    public static void reset(){
+    public static void reset() {
 
         Country tc = new Country();
         State ts = new State();
         User tu = new User("NA");
-Customer tempCust = new Customer("","","","");
-Inventory tempInv = new Inventory();
-InventoryQty tiq = new InventoryQty();
-InventoryAction taq = new InventoryAction(null,null,null,null);
-SkuPrice skuPrice = new SkuPrice(null, 0);
-Sku sku = new Sku();
+        Customer tempCust = new Customer("", "", "", "");
+        Inventory tempInv = new Inventory();
+        InventoryQty tiq = new InventoryQty();
+        InventoryAction taq = new InventoryAction(null, null, null, null);
+        SkuPrice skuPrice = new SkuPrice(null, 0);
+        Sku sku = new Sku();
 
         ts.clearAll();
 
         tc.clearAll();
         taq.clearAll();
-tiq.clearAll();
+        tiq.clearAll();
         tempInv.clearAll();
         tempCust.clearAll();
-skuPrice.clearAll();
+        skuPrice.clearAll();
         sku.clearAll();
-
-
-
 
     }
 
+    @Bean
+    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
+        return args -> {
 
+            System.out.println("Let's inspect the beans provided by Spring Boot:");
 
-        @Bean
-        public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
-            return args -> {
-
-                System.out.println("Let's inspect the beans provided by Spring Boot:");
-
-                String[] beanNames = ctx.getBeanDefinitionNames();
-                Arrays.sort(beanNames);
-                for (String beanName : beanNames) {
+            String[] beanNames = ctx.getBeanDefinitionNames();
+            Arrays.sort(beanNames);
+            for (String beanName : beanNames) {
                 //    System.out.println(beanName);
-                }
+            }
 
-            };
-        }
+        };
+    }
 
-
-
-
-
-
-
-
-
-
-      }
+}

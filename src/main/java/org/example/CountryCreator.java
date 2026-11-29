@@ -7,11 +7,10 @@ import org.server.db.State;
 
 public class CountryCreator {
 
-
     public static void createCountries(Session session) {
 
-    // Country toDel = new Country("NA","NA");
-    // toDel.clearAll();
+        // Country toDel = new Country("NA","NA");
+        // toDel.clearAll();
         Transaction trans = session.beginTransaction();
         createCountry("UNITED STATES", "US");
         createCountry("CANADA", "CA");
@@ -19,10 +18,8 @@ public class CountryCreator {
         createCountry("FRANCE", "FR");
         createCountry("GERMANY", "DE");
 
-
         trans.commit();
     }
-
 
     private static void createState(String name, String code, Country country) {
 
@@ -31,9 +28,8 @@ public class CountryCreator {
     }
 
     public static void addUSStates(Country us) {
-      //  State toAdd = new State(null,null,null);
-     //  toAdd.clearAll();
-
+        //  State toAdd = new State(null,null,null);
+        //  toAdd.clearAll();
 
         createState("ALABAMA", "AL", us);
         createState("ALASKA", "AK", us);
@@ -92,8 +88,6 @@ public class CountryCreator {
         Country toAdd = new Country(name, code);
         toAdd.save();
 
-
     }
-
 
 }

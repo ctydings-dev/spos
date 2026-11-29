@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "address")
-public class Address extends ActiveBase{
-
-
+public class Address extends ActiveBase {
 
     @Column(name = "street")
     private String street;
@@ -17,15 +15,13 @@ public class Address extends ActiveBase{
     @Column(name = "city")
     private String city;
 
-
     private String zip;
     @ManyToOne
     @JoinColumn(name = "state")
     private State state;
 
-
-    public Address(String street,String city, String zip, State state) {
-       super();
+    public Address(String street, String city, String zip, State state) {
+        super();
         this.street = street;
         this.zip = zip;
         this.state = state;
@@ -63,7 +59,6 @@ public class Address extends ActiveBase{
     public void setState(State state) {
         this.state = state;
     }
-
 
     @Override
     public String getTableName() {
