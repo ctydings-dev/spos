@@ -3,15 +3,11 @@ package org.server.db;
 import jakarta.persistence.*;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 @Entity
 @Table(name = "sale")
 public class Sale extends ActiveBase {
-
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user")
-    private User user;
 
 
     @Column(name = "name")
@@ -24,6 +20,9 @@ public class Sale extends ActiveBase {
     @Column(name = "notes")
     private String notes;
 
+    @Column(name = "cash")
+    private double cash;
+
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 16)
@@ -34,27 +33,35 @@ public class Sale extends ActiveBase {
 
 
     public Sale() {
-
+        this.cash = 0;
     }
 
-    public Sale(User user, String code, String name, String notes, SaleStatusType type) {
-        this.user = user;
+    public Sale(String code, String name, String notes, SaleStatusType type, double cash) {
+
         this.name = name;
         this.notes = notes;
         this.type = type;
         this.code = code;
+        this.cash = cash;
     }
 
-    public Sale(User user, String code, String name, String notes) {
-        this.user = user;
+
+    public Sale(String code, String name, String notes, SaleStatusType type) {
+
+        this.name = name;
+        this.notes = notes;
+        this.type = type;
+        this.code = code;
+        this.cash = 0;
+    }
+
+    public Sale(String code, String name, String notes) {
+
         this.name = name;
         this.notes = notes;
         this.type = SaleStatusType.COMPLETED;
         this.code = code;
-    }
-
-    public User getUser() {
-        return user;
+        this.cash = 0;
     }
 
     public String getName() {
@@ -75,6 +82,21 @@ public class Sale extends ActiveBase {
 
     public Timestamp getSqlTimestamp() {
         return sqlTimestamp;
+    }
+
+
+    public static List<Sale> getSalesForCustomer(Customer cust) {
+        String hql = "SELECT DISTINCT(sale) FROM Sale sale INNER JOIN SaleItem saleItem ON sale.id = saleItem.sale " +
+                "INNER JOIN InventoryAction iva  ON saleItem.inventoryAction = iva.id INNER JOIN Inventory inv " +
+                "ON iva.destination = inv.id INNER JOIN Customer cust ON inv.customer = cust.id WHERE cust = :cst";
+        return getSession()
+                .createQuery(hql, Sale.class)
+                .setParameter("cst", cust)
+                .getResultList();
+    }
+
+    public void setCash(double cash) {
+        this.cash = cash;
     }
 
     @Override

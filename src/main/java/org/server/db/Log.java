@@ -3,6 +3,7 @@ package org.server.db;
 import jakarta.persistence.*;
 
 import java.sql.Timestamp;
+import java.util.UUID;
 
 @Entity
 @Table(name = "log")
@@ -20,6 +21,9 @@ public class Log extends Base {
 
     @Column(name = "user")
     private String user;
+
+    @Column(name = "row")
+    private String row;
 
     @Column(name = "time")
     private java.sql.Timestamp sqlTimestamp;
@@ -39,6 +43,16 @@ public class Log extends Base {
         this.type = type;
         this.message = message;
         this.user = user.getName();
+        sqlTimestamp = new Timestamp(System.currentTimeMillis());
+    }
+
+    public Log(String tableName, UUID row, User user, LogType type, String message) {
+        super();
+        this.tableName = tableName;
+        this.type = type;
+        this.message = message;
+        this.user = user.getName();
+        this.row = row.toString();
         sqlTimestamp = new Timestamp(System.currentTimeMillis());
     }
 

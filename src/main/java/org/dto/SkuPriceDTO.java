@@ -6,6 +6,8 @@ public class SkuPriceDTO extends ActiveBaseDTO {
 
     public double price;
 
+    public String description;
+
     public SkuPriceDTO(ActiveBaseDTO base) {
         super(base);
     }

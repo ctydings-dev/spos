@@ -41,4 +41,25 @@ public abstract class Base<T> extends DBObject {
         return ret;
     }
 
+    public boolean equals(Base toCheck) {
+
+        String idA = this.getId().toString().trim();
+        String idB = toCheck.getId().toString().trim();
+        return idA.equals(idB);
+
+
+    }
+
+
+    @Override
+    protected Log createUpdateLog(String tableName, User user) {
+        return new Log(tableName, this.getId(), user, LogType.UPDATE, "ROW UPDATED");
+
+    }
+
+    protected Log createLog(String tableName, User user) {
+        return new Log(tableName, this.getId(), user, LogType.CREATE, "ROW CREATED");
+
+    }
+
 }

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import org.dto.SkuPriceDTO;
 import org.util.CassGenUtils;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "sku_price")
 public class SkuPrice extends ActiveBase {
@@ -14,6 +16,20 @@ public class SkuPrice extends ActiveBase {
 
     @Column(name = "price")
     private double price;
+
+    @Column(name = "description")
+    private String description;
+
+    public SkuPrice() {
+
+    }
+
+    public SkuPrice(Sku sku, double price, String desc) {
+        this.sku = sku;
+        this.price = price;
+        this.description = desc;
+    }
+
 
     public SkuPrice(Sku sku, double price) {
         this.sku = sku;
@@ -34,16 +50,26 @@ public class SkuPrice extends ActiveBase {
 
     public static SkuPrice getSkuPrice(Sku sku, double price) {
         if (hasPrice(sku, price) == true) {
-            String hql = "SELECT * FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = 1";
+            String hql = "SELECT qty FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = true";
             return getSession()
                     .createQuery(hql, SkuPrice.class)
                     .setParameter("price", price)
                     .setParameter("sku", sku)
                     .uniqueResult();
         }
-        SkuPrice ret = new SkuPrice(sku, price);
+        SkuPrice ret = new SkuPrice(sku, price, "AUTO_GEN");
         ret.save();
         return ret;
+    }
+
+
+    public static SkuPrice create(SkuPriceDTO toCreate) {
+        Sku sku = Sku.getSku(toCreate.sku);
+        SkuPrice created = new SkuPrice(sku, toCreate.price, toCreate.description);
+
+        created.save();
+
+        return created;
     }
 
     public static SkuPrice getSkuPrice(String skuCode, double price) {
@@ -61,15 +87,16 @@ public class SkuPrice extends ActiveBase {
 
     public static SkuPrice getSkuPriceByKey(String key) {
         key = key.trim();
+        UUID uuid = CassGenUtils.toUUID(key);
         String hql = "SELECT entry FROM SkuPrice entry WHERE entry.id = :key";
         return getSession()
                 .createQuery(hql, SkuPrice.class)
-                .setParameter("key", key)
+                .setParameter("key", uuid)
                 .uniqueResult();
     }
 
     public static boolean hasPrice(Sku sku, double price) {
-        String hql = "SELECT COUNT(qty) FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = 1";
+        String hql = "SELECT COUNT(qty) FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = true";
 
         Long count = getSession()
                 .createQuery(hql, Long.class)
@@ -81,7 +108,7 @@ public class SkuPrice extends ActiveBase {
     }
 
     protected Log createLog(String tableName, User user) {
-        return new Log(tableName, user, LogType.PRICE, "SKU PRICE ADDED");
+        return new Log(tableName, this.getId(), user, LogType.PRICE, "SKU PRICE ADDED");
 
     }
 

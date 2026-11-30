@@ -59,7 +59,25 @@ public class InventoryManager {
         InventoryQty.getEntry(this.getInventory(), sku).removeQty(qty);
     }
 
-    public void deliverItem(InventoryManager dest, SkuPrice skuPrice, int qty) {
+
+    public InventoryAction sellItem(InventoryManager dest, SkuPrice skuPrice, int qty, double adj) {
+
+        InventoryAction delivery = new InventoryAction(this.getInventory(), dest.getInventory(), InventoryActionType.SALE, skuPrice, qty, adj);
+
+
+        if (this.canPerform(delivery) == false) {
+            throw new IllegalArgumentException("Insufficent Inventory For Sale!");
+        }
+
+
+        delivery.save();
+        removeQty(skuPrice.getSku(), qty);
+        dest.addQty(skuPrice.getSku(), qty);
+
+        return delivery;
+    }
+
+    public InventoryAction deliverItem(InventoryManager dest, SkuPrice skuPrice, int qty) {
 
 
         InventoryAction delivery = new InventoryAction(this.getInventory(), dest.getInventory(), InventoryActionType.SHIPMENT, skuPrice, qty);
@@ -73,5 +91,6 @@ public class InventoryManager {
         delivery.save();
         removeQty(skuPrice.getSku(), qty);
         dest.addQty(skuPrice.getSku(), qty);
+        return delivery;
     }
 }

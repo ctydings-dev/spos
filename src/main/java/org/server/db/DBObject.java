@@ -21,6 +21,12 @@ public abstract class DBObject<T> {
 
     public abstract String getTableName();
 
+
+    public static String getCurrentUser() {
+        return currentUser;
+    }
+
+
     public void save(User user) {
         Session ses = getSession();
 

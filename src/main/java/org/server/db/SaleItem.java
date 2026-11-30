@@ -18,26 +18,16 @@ public class SaleItem extends Base {
     @JoinColumn(name = "inventory_action")
     private InventoryAction inventoryAction;
 
-    @Column(name = "adjustment")
-    private Double adjustment;
-
 
     public SaleItem() {
 
-    }
-
-    public SaleItem(Sale sale, InventoryAction action, double adjustment) {
-
-        this.sale = sale;
-        this.inventoryAction = action;
-        this.adjustment = adjustment;
     }
 
 
     public SaleItem(Sale sale, InventoryAction action) {
         this.sale = sale;
         this.inventoryAction = action;
-        this.adjustment = 0.0;
+
     }
 
     public static List<SaleItem> getItemsForSale(Sale sale) {
@@ -48,6 +38,7 @@ public class SaleItem extends Base {
                 .getResultList();
     }
 
+
     public Sale getSale() {
         return sale;
     }
@@ -56,15 +47,11 @@ public class SaleItem extends Base {
         return inventoryAction;
     }
 
-    public Double getAdjustment() {
-        return adjustment;
-    }
 
     public SaleItemDTO toDTO() {
         SaleItemDTO ret = new SaleItemDTO();
         ret.saleKey = this.getSale().getIdString();
         ret.invAction = this.getInventoryAction().toDTO();
-        ret.adjustment = this.getAdjustment();
         return ret;
     }
 

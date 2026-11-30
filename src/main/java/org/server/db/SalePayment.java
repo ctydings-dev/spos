@@ -64,7 +64,6 @@ public class SalePayment extends Base {
         SaleItemDTO ret = new SaleItemDTO();
         ret.saleKey = this.getSale().getIdString();
         ret.invAction = this.getInventoryAction().toDTO();
-        ret.adjustment = this.getAdjustment();
         return ret;
     }
 

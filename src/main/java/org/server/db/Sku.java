@@ -66,12 +66,13 @@ public class Sku extends ActiveBase {
         this.description = description;
     }
 
+    @Override
     protected Log createLog(String tableName, User user) {
-        return new Log(tableName, user, LogType.SKU, "SKU CREATED");
+        return new Log(tableName, this.getId(), user, LogType.SKU, "SKU CREATED");
 
     }
 
-    public static void createSku(SkuDTO source) {
+    public static Sku createSku(SkuDTO source) {
 
         Sku created = new Sku(source.sku, source.description, source.active);
 
@@ -84,6 +85,7 @@ public class Sku extends ActiveBase {
         }
 
         created.save();
+        return created;
     }
 
     public static void updateSku(SkuDTO source) {
@@ -162,7 +164,7 @@ public class Sku extends ActiveBase {
 
     public static Sku getSku(String code) {
         code = code.trim().toUpperCase();
-        String hql = "SELECT cust FROM Customer cust WHERE cust.sku = :code AND cust.active = :active";
+        String hql = "SELECT cust FROM Sku cust WHERE cust.sku = :code AND cust.active = :active";
         return getSession()
                 .createQuery(hql, Sku.class)
                 .setParameter("code", code)

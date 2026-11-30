@@ -25,6 +25,9 @@ public class InventoryAction extends Base {
     @Column(name = "qty")
     private Integer qty;
 
+    @Column(name = "adjustment")
+    private double adjustment;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "action_type", length = 16)
     private InventoryActionType type;
@@ -37,6 +40,7 @@ public class InventoryAction extends Base {
         this.qty = value;
         this.type = type;
         this.destination = dest;
+        this.adjustment = 0;
     }
 
     public InventoryAction(Inventory source, Inventory destination, InventoryActionType type, SkuPrice sku, Integer value) {
@@ -45,6 +49,20 @@ public class InventoryAction extends Base {
         this.type = type;
         this.source = source;
         this.destination = destination;
+        this.adjustment = 0;
+    }
+
+    public InventoryAction(Inventory source, Inventory destination, InventoryActionType type, SkuPrice sku, Integer value, double adj) {
+        this.sku = sku;
+        this.qty = value;
+        this.type = type;
+        this.source = source;
+        this.destination = destination;
+        this.adjustment = adj;
+    }
+
+    public InventoryAction() {
+
     }
 
 
@@ -52,8 +70,9 @@ public class InventoryAction extends Base {
         return "INVENTORY_ACTION";
     }
 
+    @Override
     protected Log createLog(String tableName, User user) {
-        return new Log(tableName, user, LogType.INVENTORY, "INVENTORY ACTION");
+        return new Log(tableName, this.getId(), user, LogType.INVENTORY, "INVENTORY ACTION");
 
     }
 
@@ -61,11 +80,14 @@ public class InventoryAction extends Base {
         Inventory inv = Inventory.getInventoryByKey(source.source.key);
         SkuPrice skuPrice = SkuPrice.getSkuPrice(source.skuPrice);
         InventoryAction newAction = new InventoryAction(inv, skuPrice, source.type, source.qty);
+        if (source.adjustment != null) {
+            newAction.setAdjustment(source.adjustment);
+        }
+
         newAction.save();
         return newAction;
     }
 
-    ;
 
     public InventoryActionDTO toDTO() {
         InventoryActionDTO ret = new InventoryActionDTO(this.getBaseDTO());
@@ -73,6 +95,7 @@ public class InventoryAction extends Base {
         ret.destination = this.getDestination().toDTO();
         ret.skuPrice = this.getSkuPrice().toDTO();
         ret.time = this.getSqlTimestamp().toString();
+        ret.adjustment = this.getAdjustment();
         return ret;
     }
 
@@ -97,6 +120,10 @@ public class InventoryAction extends Base {
         return destination;
     }
 
+    public void setAdjustment(double adjustment) {
+        this.adjustment = adjustment;
+    }
+
     public Integer getQty() {
         return qty;
     }
@@ -109,6 +136,9 @@ public class InventoryAction extends Base {
         return type;
     }
 
+    public double getAdjustment() {
+        return adjustment;
+    }
 
     public Timestamp getSqlTimestamp() {
         return sqlTimestamp;

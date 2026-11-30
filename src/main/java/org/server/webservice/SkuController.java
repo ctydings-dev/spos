@@ -1,8 +1,7 @@
 package org.server.webservice;
 
-import org.dto.CustomerDTO;
 import org.dto.SkuDTO;
-import org.server.db.Customer;
+import org.dto.SkuPriceDTO;
 import org.server.db.Sku;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,8 +36,16 @@ public class SkuController {
 
     @PostMapping("/create")
     public ResponseEntity<String> createSku(@RequestBody SkuDTO toCreate) {
-        Sku.createSku(toCreate);
+        Sku created = Sku.createSku(toCreate);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created.getId().toString());
+    }
+
+
+    @PostMapping("/skuprice/create")
+    public ResponseEntity<String> createSku(@RequestBody SkuPriceDTO toCreate) {
+        //Sku.createSku(toCreate);
         return ResponseEntity.status(HttpStatus.CREATED).body("Sku Created!");
     }
+
 
 }

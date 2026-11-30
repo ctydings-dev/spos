@@ -16,6 +16,8 @@ public class InventoryActionDTO extends BaseDTO {
 
     public String time;
 
+    public Double adjustment;
+
     public InventoryActionDTO() {
 
     }

@@ -5,7 +5,8 @@ import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.server.db.*;
+import org.server.db.Base;
+import org.server.db.Sku;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -15,7 +16,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
 import java.util.Arrays;
-import java.util.List;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -47,42 +47,20 @@ public class Main {
                     .addAnnotatedClass(org.server.db.InventoryAction.class)
                     .addAnnotatedClass(org.server.db.InventoryQty.class)
                     .addAnnotatedClass(org.server.db.InventoryPrice.class)
+                    .addAnnotatedClass(org.server.db.Sale.class)
+                    .addAnnotatedClass(org.server.db.SaleItem.class)
+                    .addAnnotatedClass(org.server.db.Payment.class)
+                    .addAnnotatedClass(org.server.db.PaymentAdjustment.class)
 
                     .buildMetadata();
 
             SessionFactory sessionFactory = sources.buildSessionFactory();
 
             Base.setSessionFactory(sessionFactory);
-            reset();
 
-            CountryCreator.createCountries(sessionFactory.openSession());
-
-            User def = new User("ROOT");
-
-            List<Country> countries = Country.getAllCountries();
-            System.out.println("SIZE IS " + countries.size());
-
-            Country found = Country.getCountry("US");
-
-            CountryCreator.addUSStates(found);
-
-            Customer chris = new Customer("SXY_MTHR_FCKR", "CHRISTOPHER", "MICHAEL", "TYDINGS");
-            chris.save();
-
-            Customer check = Customer.getCustomerByCode("SXY_MTHR_FCKR");
-
-            System.out.println("NAME = " + check.getFirstName());
-
-            Inventory cInv = new Inventory(chris, "CMT_INV", "TYDINGS INVENTORY");
-            cInv.save();
-
-            Customer main = new Customer("MAIN", "DIVE", "", "ALASKA");
-            main.save();
-            Inventory mInv = new Inventory(main, "DAK_INV", "MAIN INVENTORY");
-            mInv.save();
-
-
-            InvCreator.createInventory(cInv, mInv);
+            CreatorMaster.createCache();
+            CreatorMaster.generateInventory();
+            CreatorMaster.createSale("TEST", 1);
 
         } catch (Exception e) {
             StandardServiceRegistryBuilder.destroy(registry);
@@ -90,30 +68,6 @@ public class Main {
         }
     }
 
-    public static void reset() {
-
-        Country tc = new Country();
-        State ts = new State();
-        User tu = new User("NA");
-        Customer tempCust = new Customer("", "", "", "");
-        Inventory tempInv = new Inventory();
-        InventoryQty tiq = new InventoryQty();
-        InventoryAction taq = new InventoryAction(null, null, null, null);
-        SkuPrice skuPrice = new SkuPrice(null, 0);
-        Sku sku = new Sku();
-        InventoryPrice ip = new InventoryPrice();
-        ts.clearAll();
-
-        tc.clearAll();
-        taq.clearAll();
-        tiq.clearAll();
-        ip.clearAll();
-        tempInv.clearAll();
-        tempCust.clearAll();
-        skuPrice.clearAll();
-        sku.clearAll();
-
-    }
 
     @Bean
     public CommandLineRunner commandLineRunner(ApplicationContext ctx) {

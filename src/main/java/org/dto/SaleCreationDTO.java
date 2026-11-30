@@ -12,13 +12,15 @@ public class SaleCreationDTO {
 
     public InventoryDTO buyer;
 
-    public CustomerDTO buyingCustomer;
+    public String description;
 
     public List<SaleCreationLineItemDTO> items;
 
-    public List<SaleCreationLineItemDTO> payments;
+    public List<SaleCreationPaymentLineDTO> payments;
 
     public double cash;
+
+    public boolean addToCredit;
 
 
 }
