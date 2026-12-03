@@ -160,4 +160,14 @@ public class InventoryQty extends DBObject {
         return count != null && count > 0;
     }
 
+    protected Log createUpdateLog(String tableName, User user) {
+        return new Log(tableName, this.id, user, LogType.UPDATE, "INVENTORY QTY UPDATED");
+
+    }
+
+    protected Log createLog(String tableName, User user) {
+        return new Log(tableName, this.id, user, LogType.INVENTORY, "SKU ADDED TO INVENTORY");
+
+    }
+
 }

@@ -84,6 +84,7 @@ public class CreatorMaster {
 
     public static void reset() {
         clearCache();
+        Log log = new Log();
         Country tc = new Country();
         State ts = new State();
         User tu = new User("NA");
@@ -97,7 +98,7 @@ public class CreatorMaster {
         Sku sku = new Sku();
         InventoryPrice ip = new InventoryPrice();
         ts.clearAll();
-
+        log.clearAll();
         tc.clearAll();
         si.clearAll();
         sale.clearAll();

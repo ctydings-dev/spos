@@ -6,6 +6,8 @@ public class SaleCreationLineItemDTO {
 
     public Integer qty;
 
+    public boolean includePrice = true;
+
     public double adjustment;
 
 

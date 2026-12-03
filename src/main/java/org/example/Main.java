@@ -1,5 +1,6 @@
 package org.example;
 
+import org.console.TextParserTest;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
@@ -26,10 +27,22 @@ public class Main {
     public static void main(String[] args) {
         //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
         // to see how IntelliJ IDEA suggests fixing it.
+
+
         setUp();
         System.out.printf("Hello and welcome2!");
         SpringApplication.run(Main.class, args);
+
+        testParser();
     }
+
+
+    public static void testParser() {
+        System.out.println("RUNNING TEXT PARSER TEST");
+        TextParserTest.test1();
+
+    }
+
 
     protected static void setUp() {
         // 1. Create a StandardServiceRegistry and explicitly tell it to load the XML config file

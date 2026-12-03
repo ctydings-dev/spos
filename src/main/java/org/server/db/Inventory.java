@@ -17,7 +17,7 @@ public class Inventory extends Base {
     @JoinColumn(name = "customer")
     private Customer customer;
 
-    @Column(name = "name")
+    @Column(name = "code")
     private String name;
 
     @Column(name = "description")
@@ -110,9 +110,12 @@ public class Inventory extends Base {
 
     }
 
+    public static Inventory getInventory(InventoryDTO dto) {
+        return getInventoryByKey(dto.key);
+    }
+
+
     public static Inventory getInventoryByKey(String key) {
-
-
         UUID uuid = CassGenUtils.toUUID(key);
         String hql = "SELECT entry FROM Inventory entry WHERE entry.id = :id";
         return getSession()

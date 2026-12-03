@@ -63,6 +63,14 @@ public class SkuPrice extends ActiveBase {
     }
 
 
+    public void deactivate() {
+
+        this.deactivate();
+        this.update();
+
+    }
+
+
     public static SkuPrice create(SkuPriceDTO toCreate) {
         Sku sku = Sku.getSku(toCreate.sku);
         SkuPrice created = new SkuPrice(sku, toCreate.price, toCreate.description);

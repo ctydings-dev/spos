@@ -14,6 +14,8 @@ public class SaleManager {
 
     private InventoryManager sellerMgr, buyerMgr;
 
+    public static boolean PO_IS_PRICE = false;
+
 
     public SaleManager(SaleCreationDTO source) {
         this.data = source;
@@ -23,12 +25,37 @@ public class SaleManager {
         return this.data;
     }
 
+    public static SaleItem updateItemInSale(SaleUpdateDTO data) {
+        SaleItem item = SaleItem.getSaleItemByKey(data.toUpdate.key);
+
+
+        InventoryManager dest = new InventoryManager(Inventory.getInventory(data.destination));
+        InventoryManager source = new InventoryManager(item.getInventoryAction().getSource());
+
+
+        InventoryAction action = source.deliverItem(dest, item.getInventoryAction().getSkuPrice(), data.qty, data.adjustment);
+        SaleItem saleItem = new SaleItem(item.getSale(), action, !PO_IS_PRICE);
+        saleItem.save();
+
+        return saleItem;
+    }
+
+
     public Sale processSale() {
-      /*  if (this.balances() == false) {
+        Sale sale = new Sale();
+
+        Logger.addLog(sale.getTableName(), LogType.SALE, "SALE REQUEST RECEIVED");
+
+/*
+        if (this.balances() == false) {
+
+            Logger.addLog(sale.getTableName(), LogType.SALE, "SALE REQUEST DECLINED - INVALID PAYMENT");
+
             throw new IllegalArgumentException("Payments do not equal sale total!");
         }
 
         if (this.checkQties() == false) {
+            Logger.addLog(sale.getTableName(), LogType.SALE, "SALE REQUEST DECLINED - INVALID INVENTORY");
             throw new IllegalArgumentException("Insufficent inventory for sale!");
         }*/
         return this.createSale();
@@ -44,11 +71,8 @@ public class SaleManager {
                 return false;
             }
         }
-
-
         return true;
     }
-
 
     public boolean postSaleCheck(InventoryInformationDTO baseSource, InventoryInformationDTO baseBuyer, SaleCreationDTO sale) {
 
@@ -75,28 +99,24 @@ public class SaleManager {
                 return false;
             }
         }
-
-
         return true;
-
     }
 
     private static boolean checkQty(InventoryInformationDTO actual, InventoryQtyDTO target) {
-
-
         for (InventoryQtyDTO item : actual.stock) {
-
             if (target.sku.key.equals(item.sku.key) == true) {
                 return target.qty == item.qty;
             }
-
-
         }
-
-
         return false;
     }
 
+
+    public static boolean canEdit(Sale toCheck) {
+
+        return toCheck.getType() == SaleStatusType.OPEN;
+
+    }
 
     private static void adjustInvForCheck(InventoryInformationDTO inven, SaleCreationLineItemDTO item, boolean isBuyer) {
         if (isBuyer == false) {
@@ -119,7 +139,7 @@ public class SaleManager {
         InventoryInformationDTO baseSource = this.getSellerInventory().getInventoryInformation();
         InventoryInformationDTO baseBuyer = this.getBuyerInventory().getInventoryInformation();
 
-        Sale sale = new Sale(this.getData().code, this.getData().name, this.getData().description);
+        Sale sale = new Sale(this.getBuyerInventory().getCustomer(), this.getData().code, this.getData().name, this.getData().description);
         sale.setCash(this.getData().cash);
         sale.save();
         createInventoryTransactions(sale);
@@ -142,18 +162,22 @@ public class SaleManager {
     private List<SaleItem> createInventoryTransactions(Sale sale) {
         List<SaleItem> ret = new ArrayList<>();
         for (SaleCreationLineItemDTO item : this.getData().items) {
-            ret.add(sellItem(sale, item));
+            ret.add(sellItem(sale, item, item.includePrice));
         }
         return ret;
     }
 
 
     protected SaleItem sellItem(Sale sale, SaleCreationLineItemDTO item) {
+        return sellItem(sale, item, true);
+    }
+
+    protected SaleItem sellItem(Sale sale, SaleCreationLineItemDTO item, boolean includePrice) {
         InventoryManager sellerInv = this.getSellerInventoryManager();
         InventoryManager buyerInv = this.getBuyerInventoryManager();
         SkuPrice skuPrice = SkuPrice.getSkuPrice(item.skuPrice);
         InventoryAction ivAct = sellerInv.sellItem(buyerInv, skuPrice, item.qty, item.adjustment);
-        SaleItem saleItem = new SaleItem(sale, ivAct);
+        SaleItem saleItem = new SaleItem(sale, ivAct, includePrice);
         saleItem.save();
         return saleItem;
     }
@@ -168,6 +192,13 @@ public class SaleManager {
         return this.sellerInv;
     }
 
+
+    public static Sale completeSale(SaleDTO toClose) {
+        Sale sale = Sale.getSaleByKey(toClose.key);
+        sale.setType(SaleStatusType.COMPLETED);
+        sale.update();
+        return sale;
+    }
 
     protected Inventory getBuyerInventory() {
 

@@ -5,17 +5,15 @@ import org.server.db.Customer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.RestController;
-
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @Component
 @RequestMapping("/api/customers")
 public class CustomerController {
+    CustomerService customer = new CustomerService();
 
     @GetMapping("/code")
     public CustomerDTO getCustomerByCode(String code) {
@@ -31,8 +29,10 @@ public class CustomerController {
 
     @PostMapping("/create")
     public ResponseEntity<String> createCustomer(@RequestBody CustomerDTO toCreate) {
-        Customer.createCustomer(toCreate);
+        customer.createCustomer(toCreate);
         return ResponseEntity.status(HttpStatus.CREATED).body("Customer Created!");
+
+
     }
 
 }

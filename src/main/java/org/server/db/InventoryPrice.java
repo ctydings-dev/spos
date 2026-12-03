@@ -101,4 +101,9 @@ public class InventoryPrice extends DBObject {
         return "INVENTORY_PRICE";
     }
 
+
+    protected Log createLog(String tableName, User user) {
+        return new Log(tableName, this.id, user, LogType.INVENTORY, "PRICE ADDED TO INVENTORY");
+
+    }
 }

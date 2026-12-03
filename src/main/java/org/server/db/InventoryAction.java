@@ -70,9 +70,14 @@ public class InventoryAction extends Base {
         return "INVENTORY_ACTION";
     }
 
+    public double getTotal() {
+        return this.getQty() * this.getSkuPrice().getPrice() + this.getAdjustment();
+    }
+
+
     @Override
     protected Log createLog(String tableName, User user) {
-        return new Log(tableName, this.getId(), user, LogType.INVENTORY, "INVENTORY ACTION");
+        return new Log(tableName, this.getId(), user, LogType.INVENTORY, "INVENTORY ACTION - " + this.getType());
 
     }
 

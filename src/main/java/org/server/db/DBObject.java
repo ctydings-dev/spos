@@ -62,6 +62,22 @@ public abstract class DBObject<T> {
 
     }
 
+
+    protected void updateWOLog() {
+
+        if (this.updateCheck() == false) {
+            throw new IllegalArgumentException("UPDATE CHECK FAILED! CANNOT UPDATE ITEM!");
+        }
+
+        Session ses = getSession();
+
+        Transaction tx = ses.beginTransaction();
+        DBObject updated = ses.merge(this);
+        tx.commit();
+
+    }
+
+
     public boolean updateCheck() {
 
         return true;

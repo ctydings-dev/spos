@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import org.dto.CustomerDTO;
-import org.hibernate.query.NativeQuery;
 import org.util.CassGenUtils;
 
 import java.util.List;
@@ -53,7 +52,25 @@ public class Customer extends ActiveBase {
         return ret;
     }
 
+    public static String createCode() {
+        String hql = "SELECT COUNT(qty) FROM Customer qty";
+
+        Long count = getSession()
+                .createQuery(hql, Long.class)
+                .uniqueResult();
+
+        return "CUST-" + count;
+
+    }
+
     public static Customer createCustomer(CustomerDTO data) {
+
+        if (CassGenUtils.hasValue(data.code) == false) {
+
+            data.code = Customer.createCode();
+        }
+
+
         Customer newCust = new Customer(data.code, data.firstName, data.middleName, data.lastName);
         newCust.save();
         return newCust;

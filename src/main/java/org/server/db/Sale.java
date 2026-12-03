@@ -1,14 +1,20 @@
 package org.server.db;
 
 import jakarta.persistence.*;
+import org.util.CassGenUtils;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "sale")
 public class Sale extends ActiveBase {
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer")
+    private Customer customer;
 
     @Column(name = "name")
     private String name;
@@ -23,6 +29,8 @@ public class Sale extends ActiveBase {
     @Column(name = "cash")
     private double cash;
 
+    @Column(name = "total")
+    private double total;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 16)
@@ -36,8 +44,9 @@ public class Sale extends ActiveBase {
         this.cash = 0;
     }
 
-    public Sale(String code, String name, String notes, SaleStatusType type, double cash) {
+    public Sale(Customer cust, String code, String name, String notes, SaleStatusType type, double cash) {
 
+        this.customer = cust;
         this.name = name;
         this.notes = notes;
         this.type = type;
@@ -46,22 +55,26 @@ public class Sale extends ActiveBase {
     }
 
 
-    public Sale(String code, String name, String notes, SaleStatusType type) {
+    public Sale(Customer cust, String code, String name, String notes, SaleStatusType type) {
 
+        this.customer = cust;
         this.name = name;
         this.notes = notes;
         this.type = type;
         this.code = code;
         this.cash = 0;
+        this.total = 0;
     }
 
-    public Sale(String code, String name, String notes) {
+    public Sale(Customer cust, String code, String name, String notes) {
 
+        this.customer = cust;
         this.name = name;
         this.notes = notes;
         this.type = SaleStatusType.COMPLETED;
         this.code = code;
         this.cash = 0;
+        this.total = 0;
     }
 
     public String getName() {
@@ -76,6 +89,18 @@ public class Sale extends ActiveBase {
         return notes;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public double getCash() {
+        return cash;
+    }
+
+    public double getTotal() {
+        return total;
+    }
+
     public SaleStatusType getType() {
         return type;
     }
@@ -84,6 +109,14 @@ public class Sale extends ActiveBase {
         return sqlTimestamp;
     }
 
+    public static Sale getSaleByKey(String key) {
+        UUID uuid = CassGenUtils.toUUID(key);
+        String hql = "SELECT entry FROM Sale entry WHERE entry.id = :id";
+        return getSession()
+                .createQuery(hql, Sale.class)
+                .setParameter("id", uuid)
+                .uniqueResult();
+    }
 
     public static List<Sale> getSalesForCustomer(Customer cust) {
         String hql = "SELECT DISTINCT(sale) FROM Sale sale INNER JOIN SaleItem saleItem ON sale.id = saleItem.sale " +
@@ -95,8 +128,30 @@ public class Sale extends ActiveBase {
                 .getResultList();
     }
 
+    public void setType(SaleStatusType type) {
+        this.type = type;
+    }
+
     public void setCash(double cash) {
         this.cash = cash;
+    }
+
+    @Override
+    protected Log createLog(String tableName, User user) {
+        return new Log(tableName, this.getId(), user, LogType.SALE, "SALE CREATED");
+
+    }
+
+
+    public void updateTotal(SaleItem item) {
+
+        if (item.isInclude_price() == true) {
+            this.total += item.getInventoryAction().getTotal();
+
+            this.updateWOLog();
+        }
+
+
     }
 
     @Override
