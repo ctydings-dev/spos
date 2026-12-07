@@ -13,6 +13,7 @@ repositories {
 }
 
 dependencies {
+    implementation("org.jline:jline:4.7.1")
     implementation("org.springframework.boot:spring-boot-starter")
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -41,4 +42,6 @@ tasks.test {
 }
 application {
     mainClass.set("org.example.Main") // 2. Specify your fully qualified main class name
+
+    applicationDefaultJvmArgs = listOf("-Dawt.toolkit.name=XToolkit")
 }

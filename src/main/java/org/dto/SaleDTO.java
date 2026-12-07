@@ -12,6 +12,9 @@ public class SaleDTO extends ActiveBaseDTO {
 
     }
 
+
+    public CustomerDTO buyer;
+
     public String status;
 
     public String name;
@@ -23,6 +26,10 @@ public class SaleDTO extends ActiveBaseDTO {
     public List<SaleItemDTO> items;
 
     public String time;
+
+    public double cash;
+
+    public boolean isPO;
 
 
 }

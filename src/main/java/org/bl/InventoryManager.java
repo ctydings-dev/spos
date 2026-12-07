@@ -43,9 +43,9 @@ public class InventoryManager {
     public Sale createPO(PurchaseOrderCreationDTO data) {
         Inventory destInv = Inventory.getInventoryByKey(data.destination.key);
         Customer buyer = destInv.getCustomer();
+        Customer seller = Inventory.getInventoryByKey(data.source.key).getCustomer();
 
-
-        Sale poSale = new Sale(buyer, data.code, data.name, data.description);
+        Sale poSale = new Sale(buyer, seller, data.code, data.name, data.description);
         poSale.setType(SaleStatusType.OPEN);
         List<InventoryAction> actions = new ArrayList();
         for (PurchaseOrderCreationLineItemDTO item : data.items) {

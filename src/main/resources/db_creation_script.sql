@@ -9,7 +9,7 @@ CREATE TABLE state(id VARCHAR(16) PRIMARY KEY NOT NULL, name VARCHAR(32), code V
 CREATE TABLE user(id VARCHAR(16) PRIMARY KEY NOT NULL, name VARCHAR(32), active BOOL);
 CREATE TABLE customer(id VARCHAR(16) PRIMARY KEY NOT NULL, code VARCHAR(16) UNIQUE NOT NULL, first_name VARCHAR(32), middle_name VARCHAR(32), last_name VARCHAR(32), active BOOL);
 
-CREATE TABLE sku(id VARCHAR(16) PRIMARY KEY NOT NULL, sku VARCHAR(32) NOT NULL, upc VARCHAR(32), description VARCHAR(64), mfg_code VARCHAR(32), countable BOOL, active BOOL);
+CREATE TABLE sku(id VARCHAR(16) PRIMARY KEY NOT NULL, sku VARCHAR(32) NOT NULL UNIQUE, upc VARCHAR(32), description VARCHAR(64), mfg_code VARCHAR(32), countable BOOL, active BOOL);
 CREATE TABLE sku_description(id VARCHAR(16) PRIMARY KEY NOT NULL, sku VARCHAR(16) NOT NULL, description VARCHAR(12), value VARCHAR(32));
 CREATE TABLE sku_price(id VARCHAR(16) PRIMARY KEY NOT NULL, sku VARCHAR(16) NOT NULL, price DOUBLE, active BOOL, description VARCHAR(64));
 
@@ -22,7 +22,7 @@ CREATE TABLE payment(id VARCHAR(16) PRIMARY KEY NOT NULL, customer VARCHAR(16), 
 
 CREATE TABLE payment_adjustment(id VARCHAR(16) PRIMARY KEY NOT NULL, payment VARCHAR(16), time DATETIME, adjustment double, adjustment_type VARCHAR(16));
 
-CREATE TABLE sale(id VARCHAR(16) PRIMARY KEY NOT NULL,customer VARCHAR(16), code VARCHAR(64) UNIQUE, name VARCHAR(32), time TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL, notes VARCHAR(64), cash DOUBLE, total DOUBLE, status VARCHAR(16), active bool);
+CREATE TABLE sale(id VARCHAR(16) PRIMARY KEY NOT NULL,buyer VARCHAR(16),seller VARCHAR(16), code VARCHAR(64) UNIQUE, name VARCHAR(32), time TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL, notes VARCHAR(64), cash DOUBLE, total DOUBLE, status VARCHAR(16), active bool);
 
 
 CREATE TABLE sale_payment(id VARCHAR(16) PRIMARY KEY NOT NULL, sale VARCHAR(16), payment VARCHAR(16), amount DOUBLE);
@@ -37,11 +37,11 @@ CREATE VIEW inventory_price_vw AS SELECT cust.code AS customer_code, inv.code AS
 CREATE VIEW inventory_vw AS SELECT cust.code AS customer_code, inv.code AS inventory_name, sk.sku, invq.qty FROM inventory_qty as invq INNER JOIN sku AS sk ON invq.sku = sk.id INNER JOIN inventory as inv ON invq.inventory = inv.id INNER JOIN customer AS cust ON inv.customer = cust.id;
 
 
-CREATE VIEW sale_vw AS select  sl.code, sl.name, sl.time, cust.code AS customer_code, cust.first_name, cust.last_name, sl.total, sl.status, sl.notes FROM sale AS sl INNER JOIN customer AS cust ON sl.customer = cust.id;
+CREATE VIEW sale_vw AS select  sl.code, sl.name, sl.time, cust.code AS customer_code, cust.first_name, cust.last_name, sl.total, sl.status, sl.notes FROM sale AS sl INNER JOIN customer AS cust ON sl.buyer = cust.id;
 
 CREATE VIEW sale_item_vw AS SELECT sl.code,bcust.code AS buyer, sk.sku, iva.qty, sp.price,
                                    iva.adjustment, si.include_price, invd.code AS destination, invs.code AS source
                             FROM sale_item AS si INNER JOIN inventory_action AS iva ON si.inventory_action = iva.id
-                                                 INNER JOIN sale AS sl ON si.sale = sl.id INNER JOIN customer AS bcust ON sl.customer = bcust.id
+                                                 INNER JOIN sale AS sl ON si.sale = sl.id INNER JOIN customer AS bcust ON sl.buyer = bcust.id
                                                  INNER JOIN sku_price AS sp ON iva.sku_price = sp.id INNER JOIN sku as sk ON sp.sku = sk.id
-                                                 INNER JOIN inventory AS invd ON iva.destination = invd.id LEFT JOIN inventory AS invs ON iva.source = invs.id;S
+                                                 INNER JOIN inventory AS invd ON iva.destination = invd.id LEFT JOIN inventory AS invs ON iva.source = invs.id;

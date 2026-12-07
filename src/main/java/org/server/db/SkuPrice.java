@@ -28,12 +28,21 @@ public class SkuPrice extends ActiveBase {
         this.sku = sku;
         this.price = price;
         this.description = desc;
+
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative!");
+        }
+
+
     }
 
 
     public SkuPrice(Sku sku, double price) {
         this.sku = sku;
         this.price = price;
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative!");
+        }
     }
 
     public Sku getSku() {

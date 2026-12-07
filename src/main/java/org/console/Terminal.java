@@ -55,6 +55,15 @@ public class Terminal {
     }
 
 
+    public void println(String out) {
+
+    }
+
+
+    public void print(String out) {
+
+    }
+
     public void executeCmd(LineCommand cmd) {
         Command toExecute = this.commands.get(cmd.getName().trim().toUpperCase());
         toExecute.execute(getArgs(cmd.getArgs()));

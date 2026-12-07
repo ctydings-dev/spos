@@ -1,6 +1,6 @@
 package org.example;
 
-import org.console.TextParserTest;
+import org.console.command.ui.CommandUIRunner;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
+import javax.swing.*;
 import java.util.Arrays;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
@@ -28,18 +29,30 @@ public class Main {
         //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
         // to see how IntelliJ IDEA suggests fixing it.
 
+        // testUI();
 
         setUp();
-        System.out.printf("Hello and welcome2!");
+        System.out.printf("Hello and welcome!");
         SpringApplication.run(Main.class, args);
 
         testParser();
     }
 
 
+    public static void testUI() {
+        System.out.println("=== TEST 123 ===");
+        SwingUtilities.invokeLater(() -> {
+            CommandUIRunner frame = new CommandUIRunner();
+            frame.setVisible(true);
+            frame.toFront(); // Ask OS window manager to bring window to foreground
+            frame.drawPanel.requestFocusInWindow();
+        });
+    }
+
+
     public static void testParser() {
         System.out.println("RUNNING TEXT PARSER TEST");
-        TextParserTest.test1();
+        // TextParserTest.test1();
 
     }
 

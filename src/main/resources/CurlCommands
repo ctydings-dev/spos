@@ -2,7 +2,7 @@ import java.util.List;
 
 
 
-curl -X GET http://localhost:8080/api/customers/code?code=SXY_MTHR_FCKR
+curl -X GET http://localhost:3000/api/customers/code?code=SXY_MTHR_FCKR
 curl --json '{"firstName": "Alice", "middleName": "test", "lastName": "Wonderland", "code": "test_code"}' http://localhost:8080/api/customers/create
 
 
@@ -14,4 +14,7 @@ curl -X GET http://localhost:8080/api/inventories/key?key=9ff9c94e-9b22-45d6-9da
 
 
 curl -G "http://localhost:8080/api/inventories/detail"  --data-urlencode "key=3e2dbd15-0bac-4005-a7e9-0ddb71d74fe2"
+
+
+curl -X GET http://localhost:8080/api/sales/code?code=PO-1
 

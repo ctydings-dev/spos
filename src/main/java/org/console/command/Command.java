@@ -14,6 +14,10 @@ public abstract class Command {
     }
 
 
+    public Terminal getTerminal() {
+        return this.terminal;
+    }
+
     public abstract String getCommandName();
 
 

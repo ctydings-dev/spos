@@ -96,11 +96,15 @@ public class InventoryAction extends Base {
 
     public InventoryActionDTO toDTO() {
         InventoryActionDTO ret = new InventoryActionDTO(this.getBaseDTO());
-        ret.source = this.getSource().toDTO();
+        if (this.getSource() != null) {
+            ret.source = this.getSource().toDTO();
+        }
+        ret.qty = this.getQty();
         ret.destination = this.getDestination().toDTO();
         ret.skuPrice = this.getSkuPrice().toDTO();
         ret.time = this.getSqlTimestamp().toString();
         ret.adjustment = this.getAdjustment();
+        ret.type = this.getType();
         return ret;
     }
 

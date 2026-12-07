@@ -71,6 +71,11 @@ public class SaleItem extends Base {
         return ret;
     }
 
+    public boolean isPO() {
+        return this.getInventoryAction().getType() == InventoryActionType.PURCHASE_ORDER;
+    }
+
+
     public boolean isInclude_price() {
         return include_price;
     }

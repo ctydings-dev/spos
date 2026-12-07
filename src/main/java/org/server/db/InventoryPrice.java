@@ -62,6 +62,37 @@ public class InventoryPrice extends DBObject {
 
     }
 
+    public static SkuPrice getMaxSkuPrice(Inventory inv, Sku sku) {
+
+        int maxIndex = 0;
+        List<SkuPrice> availablePrices = getSkuPrices(inv, sku);
+        double maxPrice = availablePrices.get(0).getPrice();
+
+        for (int index = 1; index < availablePrices.size(); index++) {
+
+            if (maxPrice < availablePrices.get(index).getPrice()) {
+
+                maxPrice = availablePrices.get(index).getPrice();
+                maxIndex = index;
+            }
+        }
+        return availablePrices.get(maxIndex);
+    }
+
+    public static List<SkuPrice> getSkuPrices(Inventory inv, Sku sku) {
+        return getSkuPrices(inv, sku.getId().toString());
+
+    }
+
+    public static List<SkuPrice> getSkuPrices(Inventory inv, String skuId) {
+        String hql = "SELECT entry.sku FROM InventoryPrice entry INNER JOIN SkuPrice sp WHERE entry.inventory =:inv AND sp.id =:skuId";
+        return getSession()
+                .createQuery(hql, SkuPrice.class)
+                .setParameter("inv", inv)
+                .setParameter("skuId", skuId)
+                .getResultList();
+    }
+
 
     public static boolean hasSkuPrice(Inventory inv, SkuPrice sp) {
         String hql = "SELECT COUNT(entry) FROM InventoryPrice entry WHERE entry.inventory =:inv AND entry.sku =:sp";

@@ -19,7 +19,7 @@ public class InvCreator {
         String code = "PO-1";
 
 
-        Sale poSale = new Sale(dak.getCustomer(), code, code, code);
+        Sale poSale = new Sale(dak.getCustomer(), host.getCustomer(), code, code, code);
         poSale.setType(SaleStatusType.COMPLETED);
         poSale.save();
         prices.addAll(createSku(host, dak, "The Explorer' Hookah Gas-Powered Setup", "F390X", 200, 0, poSale));

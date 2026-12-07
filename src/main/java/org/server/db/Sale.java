@@ -1,9 +1,11 @@
 package org.server.db;
 
 import jakarta.persistence.*;
+import org.dto.SaleDTO;
 import org.util.CassGenUtils;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,8 +15,12 @@ public class Sale extends ActiveBase {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer")
-    private Customer customer;
+    @JoinColumn(name = "buyer")
+    private Customer buyer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller")
+    private Customer seller;
 
     @Column(name = "name")
     private String name;
@@ -44,9 +50,9 @@ public class Sale extends ActiveBase {
         this.cash = 0;
     }
 
-    public Sale(Customer cust, String code, String name, String notes, SaleStatusType type, double cash) {
-
-        this.customer = cust;
+    public Sale(Customer buyer, Customer seller, String code, String name, String notes, SaleStatusType type, double cash) {
+        this.buyer = buyer;
+        this.seller = seller;
         this.name = name;
         this.notes = notes;
         this.type = type;
@@ -55,9 +61,10 @@ public class Sale extends ActiveBase {
     }
 
 
-    public Sale(Customer cust, String code, String name, String notes, SaleStatusType type) {
+    public Sale(Customer buyer, Customer seller, String code, String name, String notes, SaleStatusType type) {
 
-        this.customer = cust;
+        this.buyer = buyer;
+        this.seller = seller;
         this.name = name;
         this.notes = notes;
         this.type = type;
@@ -66,9 +73,10 @@ public class Sale extends ActiveBase {
         this.total = 0;
     }
 
-    public Sale(Customer cust, String code, String name, String notes) {
+    public Sale(Customer buyer, Customer seller, String code, String name, String notes) {
 
-        this.customer = cust;
+        this.buyer = buyer;
+        this.seller = seller;
         this.name = name;
         this.notes = notes;
         this.type = SaleStatusType.COMPLETED;
@@ -89,8 +97,8 @@ public class Sale extends ActiveBase {
         return notes;
     }
 
-    public Customer getCustomer() {
-        return customer;
+    public Customer getBuyer() {
+        return buyer;
     }
 
     public double getCash() {
@@ -117,6 +125,15 @@ public class Sale extends ActiveBase {
                 .setParameter("id", uuid)
                 .uniqueResult();
     }
+
+    public static Sale getSaleByCode(String code) {
+        String hql = "SELECT entry FROM Sale entry WHERE entry.code = :code";
+        return getSession()
+                .createQuery(hql, Sale.class)
+                .setParameter("code", code)
+                .uniqueResult();
+    }
+
 
     public static List<Sale> getSalesForCustomer(Customer cust) {
         String hql = "SELECT DISTINCT(sale) FROM Sale sale INNER JOIN SaleItem saleItem ON sale.id = saleItem.sale " +
@@ -153,6 +170,48 @@ public class Sale extends ActiveBase {
 
 
     }
+
+    public static String createCode() {
+        String hql = "SELECT COUNT(qty) FROM Sale qty";
+        Long count = getSession()
+                .createQuery(hql, Long.class)
+                .uniqueResult();
+        return "SALE-" + count;
+    }
+
+
+    public boolean isPO() {
+
+        List<SaleItem> items = SaleItem.getItemsForSale(this);
+        for (SaleItem item : items) {
+            if (item.isPO() == true) {
+                return true;
+            }
+
+        }
+
+        return false;
+
+    }
+
+
+    public SaleDTO toDTO() {
+        SaleDTO ret = new SaleDTO();
+        ret.code = code;
+        ret.key = this.getIdString();
+        ret.name = this.getName();
+        ret.buyer = this.getBuyer().toDTO();
+        ret.cash = this.getCash();
+        ret.time = this.getSqlTimestamp().toString();
+        ret.items = new ArrayList();
+        ret.isPO = this.isPO();
+        List<SaleItem> items = SaleItem.getItemsForSale(this);
+        for (SaleItem item : items) {
+            ret.items.add(item.toDTO());
+        }
+        return ret;
+    }
+
 
     @Override
     public String getTableName() {

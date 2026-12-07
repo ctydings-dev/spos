@@ -139,7 +139,7 @@ public class SaleManager {
         InventoryInformationDTO baseSource = this.getSellerInventory().getInventoryInformation();
         InventoryInformationDTO baseBuyer = this.getBuyerInventory().getInventoryInformation();
 
-        Sale sale = new Sale(this.getBuyerInventory().getCustomer(), this.getData().code, this.getData().name, this.getData().description);
+        Sale sale = new Sale(this.getBuyerInventory().getCustomer(), this.getSellerInventory().getCustomer(), this.getData().code, this.getData().name, this.getData().description);
         sale.setCash(this.getData().cash);
         sale.save();
         createInventoryTransactions(sale);

@@ -78,6 +78,11 @@ public class Customer extends ActiveBase {
 
     public static Customer getCustomer(CustomerDTO source) {
 
+        if (CassGenUtils.hasValue(source.code)) {
+            return getCustomerByCode(source.code);
+        }
+
+
         if (CassGenUtils.hasValue(source.key)) {
             return getCustomerByKey(source.key);
         }

@@ -1,8 +1,13 @@
 package org.dto;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SaleCreationDTO {
+    public SaleCreationDTO() {
+        this.items = new ArrayList<>();
+        this.payments = new ArrayList<>();
+    }
 
     public String name;
 
