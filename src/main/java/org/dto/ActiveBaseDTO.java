@@ -17,4 +17,11 @@ public class ActiveBaseDTO extends BaseDTO {
         this.key = base.key;
     }
 
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
 }

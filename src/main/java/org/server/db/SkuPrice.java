@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.dto.SkuPriceDTO;
 import org.util.CassGenUtils;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -111,6 +112,16 @@ public class SkuPrice extends ActiveBase {
                 .setParameter("key", uuid)
                 .uniqueResult();
     }
+
+
+    public static List<SkuPrice> getSkuPriceForSku(Sku sku) {
+        String hql = "SELECT entry FROM SkuPrice entry WHERE entry.sku = :sku";
+        return getSession()
+                .createQuery(hql, SkuPrice.class)
+                .setParameter("sku", sku)
+                .getResultList();
+    }
+
 
     public static boolean hasPrice(Sku sku, double price) {
         String hql = "SELECT COUNT(qty) FROM SkuPrice qty WHERE qty.price = :price AND qty.sku = :sku AND qty.active = true";

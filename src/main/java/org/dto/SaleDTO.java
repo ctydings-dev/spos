@@ -31,5 +31,9 @@ public class SaleDTO extends ActiveBaseDTO {
 
     public boolean isPO;
 
+    public int totalItems;
+
+    public double totalPrice;
+
 
 }

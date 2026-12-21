@@ -3,37 +3,91 @@ class CassModule extends BaseModule {
     constructor(name) {
         super(name);
         this.addCommands();
-        this.last = null;
+        this.savedValues = {};
+    }
+
+
+    hasSavedValue(value) {
+        value = (value + '').trim().toUpperCase();
+        return this.savedValues[value] !== null && this.savedValues[value] !== undefined;
+    }
+
+    getSavedValue(value) {
+        value = (value + '').trim().toUpperCase();
+        return this.savedValues[value];
+    }
+
+    setSavedValue(value, toSet) {
+        value = (value + '').trim().toUpperCase();
+        this.savedValues[value] = toSet;
     }
 
 
     setLast(toSet) {
-        this.last = toSet;
+        this.setSavedValue('last', toSet);
     }
 
     getLast() {
-        return this.last;
+        return this.getSavedValue('last');
     }
 
 
     setCustomer(toSet) {
         this.setLast(toSet);
-        this.customer = toSet;
+        this.setSavedValue('customer', toSet);
     }
 
     getCustomer() {
-        return this.customer;
+        return this.getSavedValue('customer');
+    }
+
+
+    processArg(toProcess) {
+
+        toProcess = toProcess.trim();
+
+        if (toProcess.substring(0, 1) === '"' || toProcess.substring(0, 1) === "'") {
+            return toProcess;
+        }
+
+        if (this.hasSavedValue(toProcess) === true) {
+            return this.getSavedValue(toProcess);
+        }
+
+        return toProcess;
+
+
+    }
+
+    printTable(toPrint) {
+        super.printTable(toPrint);
     }
 
     addCommands() {
         this.cmds = {};
 
-        var caller = this.createGetCustomerCommand();
+        var caller = createGetCustomerCommand(this);
 
         this.cmds[caller.getName().trim().toUpperCase()] = caller;
-        caller = this.createGetHistoricSaleCommand();
-
+        caller = createGetHistoricSaleCommand(this);
         this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = createSearchCustomer(this);
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+
+        caller = this.createSaveCommand();
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = this.createPrintCommand();
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = createAddCustomerCommand(this);
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = createSaveCustomerCommand(this);
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = createGetSkuCommand(this);
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+        caller = createSearchSkuCommand(this);
+        this.cmds[caller.getName().trim().toUpperCase()] = caller;
+
+
     }
 
     activate(caller) {
@@ -56,12 +110,12 @@ class CassModule extends BaseModule {
 
         while (index > 0) {
             var sub = cmd.substring(0, index).trim();
-            cmd = cmd.substring(index);
+            cmd = cmd.substring(index).trim();
             index = cmd.indexOf(' ');
             if (argCounter < 0) {
                 cmdName = sub;
             } else {
-                args[argCounter] = sub;
+                args[argCounter] = this.processArg(sub);
             }
 
             argCounter++;
@@ -72,7 +126,7 @@ class CassModule extends BaseModule {
         if (argCounter < 0) {
             cmdName = cmd;
         } else {
-            args[argCounter] = cmd;
+            args[argCounter] = this.processArg(cmd);
 
         }
 
@@ -103,43 +157,40 @@ class CassModule extends BaseModule {
         return this.getBaseURL() + 'customers/';
     }
 
+    getSkuURL() {
+        return this.getBaseURL() + "skus/";
+    }
+
     getSaleURL() {
         return this.getBaseURL() + 'sales/';
     }
 
 
-    createGetCustomerCommand() {
+    createSaveCommand() {
         var cmd = {
 
             checkArgs: function (args) {
 
-                return args.length = 1;
+                return args.length = 1 || args.length == 2;
 
             },
             getName: function () {
-                return 'GET_CUSTOMER';
+                return 'SAVE';
             },
-            execute: function (code) {
-                var url = this.getCaller().getCustomerURL() + 'code?code=' + code;
-                var caller = this.getCaller();
-                fetch('http://localhost:8080/api/customers/code?code=' + code[0])
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.code == undefined) {
-                            caller.printAlertText('No customer found!');
-                            return;
-                        }
-                        var cols = ['Code', 'First Name', 'Middle Name', 'Last Name', 'Key'];
-                        var table = new TextTable(cols);
-                        table.setCell(0, 0, data.code);
-                        table.setCell(0, 1, data.firstName);
-                        table.setCell(0, 2, data.middleName);
-                        table.setCell(0, 3, data.lastName);
-                        table.setCell(0, 4, data.key);
-                        caller.printTable(table);
-                        caller.setCustomer(data.code);
+            execute: function (args) {
+                var name = args[0];
+                var value = this.getCaller().getLast();
 
-                    });
+
+                if (args.length == 2) {
+                    value = args[1];
+                    this.getCaller().printText('Vale set for ' + name);
+
+                } else {
+                    this.getCaller().printText('Last value set for ' + name);
+                }
+
+                this.getCaller().setSavedValue(name, value);
             },
             caller: this,
             getCaller: function () {
@@ -153,128 +204,25 @@ class CassModule extends BaseModule {
     }
 
 
-    createGetHistoricSaleCommand() {
+    createPrintCommand() {
         var cmd = {
 
             checkArgs: function (args) {
 
-                return args.length = 1;
+                return args.length = 1 || args.length == 2;
 
             },
             getName: function () {
-                return 'VIEW_SALE';
+                return 'PRINT';
             },
-            execute: function (code) {
-                var url = this.getCaller().getSaleURL() + 'code?code=' + code[0].trim().toUpperCase();
-                var caller = this.getCaller();
-                fetch(url)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.code == undefined) {
-                            caller.printAlertText('No sale found!');
-                            return;
-                        }
+            execute: function (args) {
 
-                        caller.printText('');
-                        caller.printText("Historic Sale " + data.code);
+                for (var arg in args) {
+
+                    this.getCaller().printText(args[arg]);
+                }
 
 
-                        if (data.isPO === true) {
-                            caller.printText('This is a PO! Please view items accordingly!');
-                        }
-
-
-                        caller.printText("Name:         " + data.name);
-                        caller.printText("Buyer:        " + data.buyer.code);
-                        caller.printText("Time:         " + data.time);
-                        caller.printText('# of Items:   ' + data.items.length);
-                        var cols = ['SKU', 'Qty', 'Price', 'Adj', 'Buyer', 'Type'];
-                        var table = new TextTable(cols);
-
-                        for (var index = 0; index < data.items.length; index++) {
-                            var item = data.items[index];
-                            table.setCell(index, 0, item.invAction.skuPrice.sku.sku);
-                            table.setCell(index, 1, item.invAction.qty);
-                            table.setCell(index, 2, item.invAction.skuPrice.price);
-                            table.setCell(index, 3, item.invAction.adjustment);
-                            table.setCell(index, 4, item.invAction.destination.customer.code);
-                            table.setCell(index, 5, item.invAction.type);
-
-                        }
-                        caller.printTable(table);
-
-
-                    });
-            },
-            caller: this,
-            getCaller: function () {
-                return this.caller;
-            }
-        }
-
-
-        return cmd;
-
-    }
-
-    createGetHistoricSaleCommand() {
-        var cmd = {
-
-            checkArgs: function (args) {
-
-                return args.length = 1;
-
-            },
-            getName: function () {
-                return 'CUSTOMER_SALES';
-            },
-            execute: function (code) {
-
-                var param = {
-                    code: code[0]
-                };
-
-
-                var url = this.getCaller().getSaleURL() + 'customer?customer=' + param
-                var caller = this.getCaller();
-                fetch(url)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.code == undefined) {
-                            caller.printAlertText('No sale found!');
-                            return;
-                        }
-
-                        caller.printText('');
-                        caller.printText("Historic Sale " + data.code);
-
-
-                        if (data.isPO === true) {
-                            caller.printText('This is a PO! Please view items accordingly!');
-                        }
-
-
-                        caller.printText("Name:         " + data.name);
-                        caller.printText("Buyer:        " + data.buyer.code);
-                        caller.printText("Time:         " + data.time);
-                        caller.printText('# of Items:   ' + data.items.length);
-                        var cols = ['SKU', 'Qty', 'Price', 'Adj', 'Buyer', 'Type'];
-                        var table = new TextTable(cols);
-
-                        for (var index = 0; index < data.items.length; index++) {
-                            var item = data.items[index];
-                            table.setCell(index, 0, item.invAction.skuPrice.sku.sku);
-                            table.setCell(index, 1, item.invAction.qty);
-                            table.setCell(index, 2, item.invAction.skuPrice.price);
-                            table.setCell(index, 3, item.invAction.adjustment);
-                            table.setCell(index, 4, item.invAction.destination.customer.code);
-                            table.setCell(index, 5, item.invAction.type);
-
-                        }
-                        caller.printTable(table);
-
-
-                    });
             },
             caller: this,
             getCaller: function () {

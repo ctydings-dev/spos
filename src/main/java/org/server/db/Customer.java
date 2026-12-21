@@ -28,6 +28,11 @@ public class Customer extends ActiveBase {
     private String descripation;
 
     public Customer(String code, String firstName, String middleName, String lastName) {
+        if (CassGenUtils.hasValue(middleName) == false) {
+            middleName = "";
+        }
+
+
         this.firstName = firstName.trim();
         this.middleName = middleName.trim();
         this.lastName = lastName.trim();

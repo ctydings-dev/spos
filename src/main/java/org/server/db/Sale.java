@@ -136,9 +136,7 @@ public class Sale extends ActiveBase {
 
 
     public static List<Sale> getSalesForCustomer(Customer cust) {
-        String hql = "SELECT DISTINCT(sale) FROM Sale sale INNER JOIN SaleItem saleItem ON sale.id = saleItem.sale " +
-                "INNER JOIN InventoryAction iva  ON saleItem.inventoryAction = iva.id INNER JOIN Inventory inv " +
-                "ON iva.destination = inv.id INNER JOIN Customer cust ON inv.customer = cust.id WHERE cust = :cst";
+        String hql = "SELECT DISTINCT(sale) FROM Sale sale WHERE buyer = :cst";
         return getSession()
                 .createQuery(hql, Sale.class)
                 .setParameter("cst", cust)
@@ -206,9 +204,16 @@ public class Sale extends ActiveBase {
         ret.items = new ArrayList();
         ret.isPO = this.isPO();
         List<SaleItem> items = SaleItem.getItemsForSale(this);
+        int totalItems = 0;
+        double totalPrice = 0;
         for (SaleItem item : items) {
             ret.items.add(item.toDTO());
+            totalItems += item.getInventoryAction().getQty();
+            totalPrice += item.getInventoryAction().getTotal();
+
         }
+        ret.totalItems = totalItems;
+        ret.totalPrice = totalPrice;
         return ret;
     }
 
