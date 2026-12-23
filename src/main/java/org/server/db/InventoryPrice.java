@@ -79,17 +79,14 @@ public class InventoryPrice extends DBObject {
         return availablePrices.get(maxIndex);
     }
 
+
     public static List<SkuPrice> getSkuPrices(Inventory inv, Sku sku) {
-        return getSkuPrices(inv, sku.getId().toString());
 
-    }
-
-    public static List<SkuPrice> getSkuPrices(Inventory inv, String skuId) {
-        String hql = "SELECT entry.sku FROM InventoryPrice entry INNER JOIN SkuPrice sp WHERE entry.inventory =:inv AND sp.id =:skuId";
+        String hql = "SELECT entry.sku FROM InventoryPrice entry INNER JOIN SkuPrice sp ON entry.sku = sp.id WHERE entry.inventory =:inv AND sp.sku =:sku";
         return getSession()
                 .createQuery(hql, SkuPrice.class)
                 .setParameter("inv", inv)
-                .setParameter("skuId", skuId)
+                .setParameter("sku", sku)
                 .getResultList();
     }
 

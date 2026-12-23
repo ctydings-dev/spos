@@ -106,6 +106,7 @@ public class Customer extends ActiveBase {
 
     public static Customer getCustomerByKey(String key) {
         key = key.trim();
+
         String hql = "SELECT cust FROM Customer cust WHERE cust.id = :key";
         return getSession()
                 .createQuery(hql, Customer.class)

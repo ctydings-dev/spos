@@ -1,6 +1,5 @@
 package org.server.webservice;
 
-import org.dto.CustomerDTO;
 import org.dto.SkuDTO;
 import org.dto.SkuPriceDTO;
 import org.dto.SkuSearchDTO;
@@ -54,10 +53,10 @@ public class SkuService {
     }
 
 
-    public List<SkuPriceDTO> getPrices(String code, CustomerDTO owner) {
+    public List<SkuPriceDTO> getPrices(String code, String owner) {
         Sku sku = Sku.getSku(code);
         List<SkuPriceDTO> ret = new ArrayList();
-        Inventory inv = Inventory.getInventoryForCustomer(owner.key);
+        Inventory inv = Inventory.getInventoryForCustomer(owner);
         for (SkuPrice price : InventoryPrice.getSkuPrices(inv, sku)) {
             ret.add(price.toDTO());
         }

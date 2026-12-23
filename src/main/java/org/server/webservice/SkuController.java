@@ -1,6 +1,5 @@
 package org.server.webservice;
 
-import org.dto.CustomerDTO;
 import org.dto.SkuDTO;
 import org.dto.SkuPriceDTO;
 import org.dto.SkuSearchDTO;
@@ -42,7 +41,7 @@ public class SkuController {
 
 
     @GetMapping("/info")
-    public List<SkuPriceDTO> getPrices(String sku, CustomerDTO owner) {
+    public List<SkuPriceDTO> getPrices(String sku, String owner) {
         return service.getPrices(sku, owner);
     }
 

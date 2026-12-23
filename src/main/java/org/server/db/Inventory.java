@@ -133,12 +133,13 @@ public class Inventory extends Base {
     }
 
 
-    public static Inventory getInventoryForCustomer(String key) {
-        key = key.trim();
+    public static Inventory getInventoryForCustomer(String code) {
+
+        Customer cust = Customer.getCustomerByCode(code);
         String hql = "SELECT entry FROM Inventory entry WHERE entry.customer = :key ORDER BY order ASC LIMIT 1";
         return getSession()
                 .createQuery(hql, Inventory.class)
-                .setParameter("key", key)
+                .setParameter("key", cust)
                 .uniqueResult();
     }
 

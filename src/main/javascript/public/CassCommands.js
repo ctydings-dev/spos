@@ -107,7 +107,7 @@ createGetCustomerCommand = function (caller) {
                     table.setCell(0, 2, data.middleName);
                     table.setCell(0, 3, data.lastName);
                     caller.printTable(table);
-                    caller.setCustomer(data.code);
+                    caller.setCustomer(data);
                     caller.printText("");
                     caller.printText("Sales");
                     cols = ['Code', 'Date', '# Items', 'Total Cost'];
@@ -275,8 +275,15 @@ createGetSkuCommand = function (caller) {
     cmd.execute = function (args) {
 
         var param = {};
-        param.owner = this.getCaller().getSavedValue('STORE');
-        param.sku = args[0];
+        param.owner = this.getCaller().getSavedValue('STORE').code;
+
+        if (this.getCaller().hasSavedValue('SKU') == true) {
+            param.sku = caller.getSavedValue('SKU');
+        }
+
+        if (args.length > 0) {
+            param.sku = args[0];
+        }
 
 
         const cleanParams = Object.fromEntries(
@@ -320,10 +327,29 @@ createSearchSkuCommand = function (caller) {
         fetch(url)
             .then(response => response.json())
             .then(data => {
-                if (data.code == undefined) {
-                    caller.printAlertText('No customer found!');
+                if (data == undefined) {
+                    caller.printAlertText('No skus found!');
                     return;
                 }
+
+                var cols = ['SKU', 'Description'];
+                var table = new TextTable(cols);
+
+                for (var index = 0; index < data.length; index++) {
+                    table.setCell(index, 0, data[index].sku);
+                    table.setCell(index, 1, data[index].description)
+                }
+
+
+                caller.printTable(table);
+
+                if (data.length == 1) {
+                    caller.setSavedValue(data[index], 'SKU');
+
+
+                }
+
+
             });
     }
     return cmd
